@@ -19,8 +19,30 @@
     storyBlockedCount: 0,
     blockedByThread: new Map(),
     reStore: null,
-    bridgeHooked: false
+    bridgeHooked: false,
+    hooks: {
+      ws: false,
+      fetch: false,
+      xhr: false,
+      beacon: false,
+      reStore: false
+    },
+    warnings: new Map() // code -> { code, message, ts }
   };
+
+  function reportRuntimeWarning(code, message) {
+    const prev = state.warnings.get(code);
+    if (prev && prev.message === message && Date.now() - prev.ts < 15000) return;
+    state.warnings.set(code, { code, message, ts: Date.now() });
+    console.warn(`[Social Peek Health] ${code}: ${message}`);
+    postToUI('HEALTH_UPDATE', { health: runHealthCheck() });
+  }
+
+  function clearRuntimeWarning(code) {
+    if (state.warnings.delete(code)) {
+      postToUI('HEALTH_UPDATE', { health: runHealthCheck() });
+    }
+  }
 
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
@@ -40,17 +62,31 @@
 
   function unvaultText(val) {
     if (typeof val !== 'string' || !val) return '';
+    const looksVaulted = /^\d+##\d+/.test(val);
     const mod = safeRequire('MWUnvaultedText');
-    if (!mod || typeof mod.getMWUnvaultedText !== 'function') return val;
+    if (!mod || typeof mod.getMWUnvaultedText !== 'function') {
+      if (looksVaulted) {
+        reportRuntimeWarning('VAULT_MOD_MISSING', 'MWUnvaultedText module missing — Meta may have renamed text unvaulting.');
+      }
+      return val;
+    }
+    let out = val;
     try {
       const res = mod.getMWUnvaultedText(false, val);
-      if (typeof res === 'string') return res;
-    } catch {}
-    try {
-      const res2 = mod.getMWUnvaultedText(true, val);
-      if (typeof res2 === 'string') return res2;
-    } catch {}
-    return val;
+      if (typeof res === 'string') out = res;
+    } catch {
+      try {
+        const res2 = mod.getMWUnvaultedText(true, val);
+        if (typeof res2 === 'string') out = res2;
+      } catch {}
+    }
+    if (looksVaulted && /^\d+##\d+/.test(out)) {
+      reportRuntimeWarning('VAULT_STILL_ENCODED', 'Message text remained vaulted after unvaulting — Meta may have changed MWUnvaultedText.');
+    } else if (looksVaulted) {
+      clearRuntimeWarning('VAULT_STILL_ENCODED');
+      clearRuntimeWarning('VAULT_MOD_MISSING');
+    }
+    return out;
   }
 
   function i64Str(val, I64) {
@@ -212,6 +248,7 @@
 
   const origWsSend = window.WebSocket && window.WebSocket.prototype && window.WebSocket.prototype.send;
   if (origWsSend) {
+    state.hooks.ws = true;
     window.WebSocket.prototype.send = function patchedWsSend(data) {
       if (isStealthActiveForAny()) {
         const text = decodeFrame(data);
@@ -524,6 +561,7 @@
 
   const origFetch = window.fetch;
   if (typeof origFetch === 'function') {
+    state.hooks.fetch = true;
     window.fetch = function patchedFetch(input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       if (isStealthActiveForAny() || isStoryStealthActiveForAny()) {
@@ -556,6 +594,7 @@
   const origXhrOpen = window.XMLHttpRequest && window.XMLHttpRequest.prototype.open;
   const origXhrSend = window.XMLHttpRequest && window.XMLHttpRequest.prototype.send;
   if (origXhrOpen && origXhrSend) {
+    state.hooks.xhr = true;
     window.XMLHttpRequest.prototype.open = function patchedOpen(method, url) {
       this.__mpUrl = typeof url === 'string' ? url : '';
       return origXhrOpen.apply(this, arguments);
@@ -603,6 +642,7 @@
     ? navigator.sendBeacon.bind(navigator)
     : null;
   if (origSendBeacon) {
+    state.hooks.beacon = true;
     navigator.sendBeacon = function patchedSendBeacon(url, data) {
       if (isStealthActiveForAny() || isStoryStealthActiveForAny()) {
         try {
@@ -680,6 +720,7 @@
   function installReStoreGuard(rs) {
     if (!rs || rs[HOOKED_RS]) return;
     rs[HOOKED_RS] = true;
+    state.hooks.reStore = true;
 
     const origRun = rs.runInTransaction.bind(rs);
     const TASK_TABLES = new Set([
@@ -1346,9 +1387,10 @@
       body
     });
     if (!res.ok) {
-      console.warn(`[Messenger Peek] FB Story GraphQL returned HTTP ${res.status}`);
+      reportRuntimeWarning('FB_STORY_GQL_ERR', `Facebook Story GraphQL returned HTTP ${res.status} — Meta may have changed query parameters.`);
       return null;
     }
+    clearRuntimeWarning('FB_STORY_GQL_ERR');
 
     const rawText = await res.text();
     // Facebook GraphQL responses may be newline-delimited JSON chunks (for @defer/@stream)
@@ -1685,9 +1727,10 @@
       body
     });
     if (!res.ok) {
-      console.warn(`[Messenger Peek] IG Story GraphQL returned HTTP ${res.status}`);
+      reportRuntimeWarning('IG_STORY_GQL_ERR', `Instagram Story GraphQL returned HTTP ${res.status} — Meta may have changed query parameters.`);
       return null;
     }
+    clearRuntimeWarning('IG_STORY_GQL_ERR');
     const txt = await res.text();
     sniffIgResponseJson('/graphql/query', txt);
     try {
@@ -1800,6 +1843,77 @@
       viewerId: igCache.viewerId || getIgCookie('ds_user_id') || '',
       totalCached: 0,
       messages: []
+    };
+  }
+
+  // ---------- Self-Diagnostics & Meta-Update Health Check ----------
+
+  function detectSite() {
+    const h = location.hostname;
+    if (h.includes('instagram.com')) return 'instagram';
+    if (h.includes('messenger.com') || location.pathname.startsWith('/messages')) return 'messenger';
+    return 'facebook';
+  }
+
+  function runHealthCheck() {
+    const site = detectSite();
+    const checks = [];
+    const push = (id, label, ok, critical = true, note = '') => {
+      checks.push({ id, label, ok: Boolean(ok), critical, note });
+    };
+
+    if (site === 'messenger') {
+      const rs = findReStore();
+      const hasTables = Boolean(
+        rs && rs.tables && rs.tables.messages && rs.tables.threads &&
+        rs.tables.contacts && rs.tables.pending_tasks && rs.tables.e2ee_tasks
+      );
+      const i64 = safeRequire('I64');
+      const unvault = safeRequire('MWUnvaultedText');
+      const maw = safeRequire('MAWBridge');
+
+      push('ws', 'WebSocket Guard', state.hooks.ws, true);
+      push('http', 'Fetch / XHR Guards', state.hooks.fetch && state.hooks.xhr, true);
+      push('restore', 'ReStore DB & Task Tables', hasTables && state.hooks.reStore, true, hasTables ? '' : 'ReStore or task tables not found');
+      push('i64', 'I64 Key Codec', Boolean(i64 && typeof i64.of_string === 'function'), true);
+      push('unvault', 'MWUnvaultedText Decoder', Boolean(unvault && typeof unvault.getMWUnvaultedText === 'function'), false, 'Text may appear encoded if missing');
+      push('maw', 'MAWBridge E2EE Guard', Boolean(state.bridgeHooked || (maw && typeof maw.getBridge === 'function')), false, 'E2EE bridge not attached yet');
+    } else if (site === 'facebook') {
+      const relayOk = Boolean(getRelaySource());
+      const contentQ = safeRequire('StoriesSuspenseContentPaneRootWithEntryPointQuery.graphql');
+      const dtsg = safeRequire('DTSGInitialData');
+
+      push('http', 'Fetch / XHR / Beacon Guards', state.hooks.fetch && state.hooks.xhr && state.hooks.beacon, true);
+      push('relay', 'RelayFBEnvironment Store', relayOk, true, relayOk ? '' : 'Relay store not ready');
+      push('fb_story_q', 'FB Story Content Query', Boolean(contentQ && contentQ.params && contentQ.params.id), false, 'Full-HD Story preview query changed');
+      push('dtsg', 'Session Auth Token (DTSG)', Boolean(dtsg && dtsg.token), false);
+    } else {
+      const onDirect = location.pathname.startsWith('/direct');
+      const igStoryQ = safeRequire('PolarisStoriesV3ReelPageStandaloneQuery.graphql');
+      const dtsg = safeRequire('DTSGInitialData');
+
+      push('http', 'Fetch / XHR / Beacon Guards', state.hooks.fetch && state.hooks.xhr && state.hooks.beacon, true);
+      push('ws', 'WebSocket DM Guard', state.hooks.ws, true);
+      push('dtsg', 'Session Auth Token (DTSG)', Boolean(dtsg && dtsg.token), false);
+      if (!onDirect) {
+        push('ig_story_q', 'IG Polaris Story Query', Boolean(igStoryQ && igStoryQ.params && igStoryQ.params.id), false, 'Full-HD IG Story preview query not loaded on this route');
+      }
+    }
+
+    const warnings = Array.from(state.warnings.values());
+    const failedCritical = checks.filter(c => c.critical && !c.ok);
+    const failedMinor = checks.filter(c => !c.critical && !c.ok);
+
+    let overall = 'ok';
+    if (failedCritical.length > 0) overall = 'error';
+    else if (failedMinor.length > 0 || warnings.length > 0) overall = 'warn';
+
+    return {
+      site,
+      overall,
+      stealthSafe: failedCritical.length === 0,
+      checks,
+      warnings
     };
   }
 
@@ -1924,6 +2038,11 @@
 
     if (type === 'GET_STEALTH_STATUS') {
       postToUI('STEALTH_UPDATE', { reqId, ...getStealthSnapshot() });
+      return;
+    }
+
+    if (type === 'GET_HEALTH_CHECK') {
+      postToUI('HEALTH_UPDATE', { reqId, health: runHealthCheck() });
       return;
     }
   });

@@ -132,6 +132,74 @@
     })).catch(() => {});
   }
 
+  let latestHealth = null;
+  let watchdogTimer = null;
+  let watchdogAlert = false;
+  let watchdogBaseline = { isStory: false, count: 0 };
+
+  function clearStealthWatchdog() {
+    if (watchdogTimer) {
+      clearTimeout(watchdogTimer);
+      watchdogTimer = null;
+    }
+    watchdogAlert = false;
+  }
+
+  function armStealthWatchdog(isStory) {
+    clearStealthWatchdog();
+    const base = isStory ? stealthState.storyBlockedCount : stealthState.blockedCount;
+    watchdogBaseline = { isStory, count: base };
+    watchdogTimer = setTimeout(() => {
+      watchdogTimer = null;
+      const nowCount = isStory ? stealthState.storyBlockedCount : stealthState.blockedCount;
+      const stillInStealth = isStory
+        ? (stealthState.activeUrlStoryIsStealth || stealthState.globalStoryStealth)
+        : (stealthState.activeUrlIsStealth || stealthState.globalStealth);
+      if (stillInStealth && nowCount <= watchdogBaseline.count) {
+        watchdogAlert = true;
+        renderStealthBanner();
+      }
+    }, 6000);
+  }
+
+  function buildReportUrl(health, note = '') {
+    const site = (health && health.site) || location.hostname;
+    const failed = ((health && health.checks) || []).filter(c => !c.ok).map(c => c.id);
+    const warns = ((health && health.warnings) || []).map(w => `${w.code}: ${w.message}`);
+    const title = `[Meta Change] ${site}: ${failed.join(', ') || note || 'Degraded hook'}`;
+    const body = [
+      `**Site:** ${site}`,
+      `**Extension Version:** 1.4.0`,
+      `**Failed Checks:** ${failed.length ? failed.join(', ') : 'none'}`,
+      `**Runtime Warnings:** ${warns.length ? warns.join(' | ') : (note || 'none')}`,
+      '',
+      '*(Auto-generated diagnostics — contains no private message or account data.)*'
+    ].join('\n');
+    return `https://github.com/ochna001/social-peek/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function attachHealthWarningBanner(cardEl, afterEl, health) {
+    if (!health || (health.stealthSafe && (!health.warnings || health.warnings.length === 0))) return;
+    const existing = cardEl.querySelector('.mp-health-warn');
+    if (existing) existing.remove();
+
+    const bar = document.createElement('div');
+    bar.className = 'mp-health-warn';
+    const msg = document.createElement('span');
+    const firstWarn = health.warnings && health.warnings[0] ? health.warnings[0].message : '';
+    const failedLabels = (health.checks || []).filter(c => c.critical && !c.ok).map(c => c.label);
+    msg.textContent = firstWarn
+      ? `⚠️ ${firstWarn}`
+      : `⚠️ Meta change detected (${failedLabels.join(', ')}) — Stealth Mode may not block Seen.`;
+    const link = document.createElement('a');
+    link.href = buildReportUrl(health);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Report';
+    bar.append(msg, link);
+    afterEl.insertAdjacentElement('afterend', bar);
+  }
+
   window.addEventListener('message', (ev) => {
     if (ev.source !== window || !ev.data || ev.data.ns !== NS || ev.data.dir !== 'MAIN_TO_UI') {
       return;
@@ -143,7 +211,18 @@
       return;
     }
 
+    if (type === 'HEALTH_UPDATE' && ev.data.health) {
+      latestHealth = ev.data.health;
+      if (currentOverlay) {
+        const cardEl = currentOverlay.querySelector('.mp-card, .mp-story-card');
+        const headerEl = cardEl && cardEl.querySelector('.mp-header');
+        if (cardEl && headerEl) attachHealthWarningBanner(cardEl, headerEl, latestHealth);
+      }
+    }
+
     if (type === 'STEALTH_UPDATE') {
+      const prevChatBlocked = stealthState.blockedCount;
+      const prevStoryBlocked = stealthState.storyBlockedCount;
       stealthState = {
         globalStealth: Boolean(ev.data.globalStealth),
         globalStoryStealth: Boolean(ev.data.globalStoryStealth),
@@ -158,6 +237,12 @@
         storyBlockedCount: ev.data.storyBlockedCount || 0,
         activeThreadBlockedCount: ev.data.activeThreadBlockedCount || 0
       };
+      if (
+        (watchdogBaseline.isStory && stealthState.storyBlockedCount > prevStoryBlocked) ||
+        (!watchdogBaseline.isStory && stealthState.blockedCount > prevChatBlocked)
+      ) {
+        clearStealthWatchdog();
+      }
       renderStealthBanner();
     }
 
@@ -201,13 +286,22 @@
     });
   }
 
-  // Allow popup.js to query live stealth status from the active tab
+  // Allow popup.js to query live stealth status & hook health from the active tab
   if (chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg && msg.type === 'MP_GET_STATUS') {
         callMain('GET_STEALTH_STATUS', {}, 1500)
           .then((res) => sendResponse({ ok: true, state: res }))
           .catch(() => sendResponse({ ok: true, state: stealthState }));
+        return true;
+      }
+      if (msg && msg.type === 'MP_GET_HEALTH') {
+        callMain('GET_HEALTH_CHECK', {}, 1500)
+          .then((res) => {
+            latestHealth = res.health || latestHealth;
+            sendResponse({ ok: true, health: latestHealth });
+          })
+          .catch(() => sendResponse({ ok: false, health: latestHealth }));
         return true;
       }
     });
@@ -687,6 +781,7 @@
       try {
         await callMain('ARM_THREAD_STEALTH', { threadId: resolvedId, aliases }, 2000);
       } catch {}
+      armStealthWatchdog(false);
       closePeekModal();
       showToast('👁️ Stealth Mode armed — read receipts blocked');
       if (targetAnchor) {
@@ -774,6 +869,20 @@
 
     refreshBtn.addEventListener('click', loadPreview);
     loadPreview();
+
+    // Run live pre-click hook health check so we warn before user clicks Open Unseen
+    callMain('GET_HEALTH_CHECK', {}, 1500).then((res) => {
+      const h = res && res.health;
+      if (!h) return;
+      latestHealth = h;
+      attachHealthWarningBanner(card, header, h);
+      if (!h.stealthSafe) {
+        openUnseenBtn.classList.remove('mp-primary');
+        openUnseenBtn.classList.add('mp-warn');
+        const descEl = openUnseenBtn.querySelector('.mp-menu-desc');
+        if (descEl) descEl.textContent = '⚠️ Degraded hook — Meta may have updated; verify!';
+      }
+    }).catch(() => {});
   }
 
   function renderMessages(container, data, fallback) {
@@ -1002,6 +1111,7 @@
       try {
         await callMain('ARM_STORY_STEALTH', { bucketId, aliases: storyAliases }, 2000);
       } catch {}
+      armStealthWatchdog(true);
       closePeekModal();
       showToast('👁️ Story Stealth Mode armed — Seen blocked');
       if (targetAnchor) {
@@ -1181,6 +1291,19 @@
       slides = [];
       renderSlide();
     }
+
+    callMain('GET_HEALTH_CHECK', {}, 1500).then((res) => {
+      const h = res && res.health;
+      if (!h) return;
+      latestHealth = h;
+      attachHealthWarningBanner(card, header, h);
+      if (!h.stealthSafe) {
+        watchUnseenBtn.classList.remove('mp-primary');
+        watchUnseenBtn.classList.add('mp-warn');
+        const descEl = watchUnseenBtn.querySelector('.mp-menu-desc');
+        if (descEl) descEl.textContent = '⚠️ Degraded hook — Meta may have updated; verify!';
+      }
+    }).catch(() => {});
   }
 
   // ---------- Floating Stealth Mode Banner ----------
@@ -1195,6 +1318,7 @@
       stealthState.globalStealth || stealthState.activeUrlIsStealth;
 
     if (!isStoryBanner && !isChatBanner) {
+      clearStealthWatchdog();
       if (existing) existing.remove();
       return;
     }
@@ -1206,9 +1330,14 @@
       document.body.appendChild(banner);
     }
 
-    const label = isStoryBanner
-      ? (stealthState.globalStoryStealth ? 'GLOBAL STORY UNSEEN' : 'STORY UNSEEN MODE')
-      : (stealthState.globalStealth ? 'GLOBAL UNSEEN MODE' : 'UNSEEN MODE ACTIVE');
+    const isDegraded = Boolean(watchdogAlert || (latestHealth && !latestHealth.stealthSafe));
+    banner.classList.toggle('mp-banner-warn', isDegraded);
+
+    const label = isDegraded
+      ? (watchdogAlert ? '⚠️ 0 SEEN BLOCKED YET — VERIFY' : '⚠️ HOOK DEGRADED — CHECK HEALTH')
+      : (isStoryBanner
+        ? (stealthState.globalStoryStealth ? 'GLOBAL STORY UNSEEN' : 'STORY UNSEEN MODE')
+        : (stealthState.globalStealth ? 'GLOBAL UNSEEN MODE' : 'UNSEEN MODE ACTIVE'));
     const blockedNum = isStoryBanner ? stealthState.storyBlockedCount : stealthState.blockedCount;
 
     banner.replaceChildren();
@@ -1220,6 +1349,20 @@
     badge.className = 'mp-badge';
     badge.textContent = `${blockedNum} blocked`;
     banner.append(pulse, labelSpan, badge);
+
+    if (isDegraded) {
+      const reportBtn = document.createElement('button');
+      reportBtn.className = 'mp-banner-btn';
+      reportBtn.textContent = 'Report';
+      reportBtn.addEventListener('click', () => {
+        window.open(
+          buildReportUrl(latestHealth, watchdogAlert ? '0 read receipts intercepted after 6s in Stealth Mode' : ''),
+          '_blank',
+          'noopener,noreferrer'
+        );
+      });
+      banner.appendChild(reportBtn);
+    }
 
     const exitBtn = document.createElement('button');
     exitBtn.className = 'mp-banner-btn';

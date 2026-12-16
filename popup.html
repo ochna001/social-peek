@@ -14,13 +14,17 @@
         <h1>Social Peek</h1>
         <p class="sub">Messenger · FB Stories · Instagram</p>
       </div>
-      <span class="ver-pill">v1.3</span>
+      <span class="ver-pill">v1.4</span>
     </div>
 
     <div class="status-card" id="statusCard">
       <span class="dot" id="statusDot"></span>
       <span id="statusText">Open Messenger, Facebook, or Instagram</span>
     </div>
+
+    <button class="health-pill hidden" id="healthPill" type="button">
+      <span id="healthPillText">Checking Meta hooks…</span>
+    </button>
 
     <div class="tabs" role="tablist">
       <button class="tab-btn active" id="tabControls" role="tab" aria-selected="true">Controls</button>
@@ -125,6 +129,17 @@
       <section class="group">
         <h2>By Platform</h2>
         <div class="plat-list" id="platformList"></div>
+      </section>
+
+      <section class="group">
+        <div class="sec-head">
+          <h2>Meta Hook Health</h2>
+          <span class="health-site" id="healthSite">Inactive tab</span>
+        </div>
+        <div class="health-list" id="healthList"></div>
+        <a class="report-link hidden" id="reportIssueLink" target="_blank" rel="noopener noreferrer">
+          Report Meta Change on GitHub ↗
+        </a>
       </section>
 
       <div class="stats-foot">

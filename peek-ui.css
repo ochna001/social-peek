@@ -584,3 +584,48 @@
   font-weight: 700;
   margin-left: 6px;
 }
+
+/* ---------- Self-Diagnostics & Watchdog Warnings ---------- */
+.mp-menu-btn.mp-warn .mp-menu-title {
+  color: #fbbf24;
+}
+
+.mp-menu-btn.mp-warn .mp-menu-desc {
+  color: rgba(251, 191, 36, 0.85);
+}
+
+.mp-health-warn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 13px;
+  background: rgba(245, 158, 11, 0.14);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.32);
+  color: #fde68a;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.mp-health-warn a {
+  color: #fcd34d;
+  font-weight: 700;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+
+#mp-stealth-banner.mp-banner-warn {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(36, 26, 12, 0.94);
+  color: #fef3c7;
+}
+
+#mp-stealth-banner.mp-banner-warn .mp-pulse {
+  background: #fbbf24;
+  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+}
+
+#mp-stealth-banner.mp-banner-warn .mp-badge {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fcd34d;
+}

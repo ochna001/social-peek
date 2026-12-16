@@ -374,3 +374,85 @@ footer {
   line-height: 1.4;
   text-align: center;
 }
+
+/* Hook Health Pill & Diagnostics */
+.health-pill {
+  width: 100%;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.09);
+  color: #6ee7b7;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.health-pill.warn {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fcd34d;
+}
+
+.health-pill.error {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.health-site {
+  font-size: 10.5px;
+  color: #9ca3af;
+  text-transform: capitalize;
+}
+
+.health-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.health-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #d1d5db;
+}
+
+.h-ok { color: #34d399; font-weight: 700; }
+.h-warn { color: #fbbf24; font-weight: 700; }
+.h-err { color: #f87171; font-weight: 700; }
+
+.health-warn-note {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.report-link {
+  display: inline-block;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  color: #fcd34d;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.report-link:hover {
+  background: rgba(251, 191, 36, 0.24);
+}

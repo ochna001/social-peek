@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Social Peek — Private Preview Tool",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Long-press to privately preview chats and stories without read receipts on Messenger, Facebook, and Instagram. Unofficial, not affiliated with Meta.",
   "permissions": [
     "storage"

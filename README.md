@@ -7,7 +7,7 @@
 **iPhone Haptic Touch–style long-press previews and Unseen (Stealth) Mode for Messenger, Facebook Stories, Instagram Stories, and Instagram DMs on Edge, Chrome, and Brave.**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0084ff?style=for-the-badge)](./manifest.json)
-[![Version](https://img.shields.io/badge/Version-1.3.0-a033ff?style=for-the-badge)](https://github.com/ochna001/social-peek/releases)
+[![Version](https://img.shields.io/badge/Version-1.4.0-a033ff?style=for-the-badge)](https://github.com/ochna001/social-peek/releases)
 [![Browsers](https://img.shields.io/badge/Edge%20%7C%20Chrome%20%7C%20Brave-Supported-10b981?style=for-the-badge)](#quick-download--install)
 [![Privacy](https://img.shields.io/badge/100%25%20Local-Zero%20Tracking-34d399?style=for-the-badge)](./PRIVACY_POLICY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](./LICENSE)
@@ -16,7 +16,7 @@
 [![Total Downloads](https://img.shields.io/github/downloads/ochna001/social-peek/total?style=for-the-badge&color=10b981&label=Downloads)](https://github.com/ochna001/social-peek/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/ochna001/social-peek?style=for-the-badge&color=f59e0b&label=Stars)](https://github.com/ochna001/social-peek/stargazers)
 
-[Download v1.3.0 (.zip)](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.3.0.zip) · [Live Landing Page](https://ochna001.github.io/social-peek/) · [Features](#supported-platforms--features) · [How It Works](#how-it-works-under-the-hood) · [FAQ](#frequently-asked-questions) · [Privacy Policy](./PRIVACY_POLICY.md)
+[Download v1.4.0 (.zip)](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.4.0.zip) · [Live Landing Page](https://ochna001.github.io/social-peek/) · [Features](#supported-platforms--features) · [How It Works](#how-it-works-under-the-hood) · [FAQ](#frequently-asked-questions) · [Privacy Policy](./PRIVACY_POLICY.md)
 
 </div>
 
@@ -48,7 +48,7 @@ Most "unseen" extensions blindly block network requests (which breaks chat loadi
 
 Works on **Microsoft Edge**, **Google Chrome**, **Brave**, **Arc**, **Opera**, and **Vivaldi** (any Chromium browser supporting Manifest V3):
 
-1. **Download the release zip:** [**social-peek-v1.3.0.zip**](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.3.0.zip)
+1. **Download the release zip:** [**social-peek-v1.4.0.zip**](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.4.0.zip)
 2. Unzip the archive into any permanent folder on your computer.
 3. Open `edge://extensions` (or `chrome://extensions`) and enable **Developer mode**.
 4. Click **Load unpacked** and select the unzipped folder.
@@ -73,6 +73,7 @@ Works on **Microsoft Edge**, **Google Chrome**, **Brave**, **Arc**, **Opera**, a
 
 Social Peek is **100% open-source, readable JavaScript**—zero obfuscation, zero external servers, zero telemetry:
 
+- **Meta-Update Watchdog & Self-Diagnostics:** Live hook health checks verify `ReStore`, `MWUnvaultedText`, `MAWBridge`, `WebSocket`, `RelayFBEnvironment`, and Story GraphQL modules before you enter Stealth Mode, warn you if text remains vaulted or a query fails, alert via an amber banner if 0 read receipts are intercepted after 6 seconds, and offer a 1-click pre-filled GitHub issue button (zero personal data).
 - **Messenger Web (LightSpeed / E2EE):**
   - **Path A** runs a strictly `'readonly'` transaction against Messenger’s already-unlocked in-memory `ReStore` database (`messages`, `threads`, `participants`, `contacts`, `attachments`), unvaulting text cleanly via Messenger's own `MWUnvaultedText.getMWUnvaultedText`. Because the UI never navigates to the thread, nothing is ever written to `persisted_queue`.
   - **Path B** guards all four outbound read-receipt layers before tasks hit disk or the wire: `ReStore` write transactions (`pending_tasks`, `pending_fire_and_forget_tasks`, `e2ee_tasks`), `MAWBridge` (for E2EE threads), `WebSocket.prototype.send`, and `fetch`/`XMLHttpRequest`.

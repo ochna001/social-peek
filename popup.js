@@ -44,6 +44,13 @@
   const platformList = document.getElementById('platformList');
   const sinceLabel = document.getElementById('sinceLabel');
   const resetStatsBtn = document.getElementById('resetStatsBtn');
+  const healthPill = document.getElementById('healthPill');
+  const healthPillText = document.getElementById('healthPillText');
+  const healthSite = document.getElementById('healthSite');
+  const healthList = document.getElementById('healthList');
+  const reportIssueLink = document.getElementById('reportIssueLink');
+
+  healthPill.addEventListener('click', () => setTab('analytics'));
 
   // ---------- Tab Switching ----------
 
@@ -238,7 +245,80 @@
     chrome.storage.local.set({ mpStats: fresh });
   });
 
-  // ---------- Query Live Tab Status ----------
+  // ---------- Query Live Tab Status & Meta Hook Health ----------
+
+  function renderHealth(health) {
+    healthList.replaceChildren();
+    if (!health || !Array.isArray(health.checks)) {
+      healthSite.textContent = 'Open Messenger / FB / IG';
+      const empty = document.createElement('div');
+      empty.style.color = '#9ca3af';
+      empty.textContent = 'Open a supported tab to run live hook diagnostics.';
+      healthList.appendChild(empty);
+      healthPill.classList.add('hidden');
+      reportIssueLink.classList.add('hidden');
+      return;
+    }
+
+    healthSite.textContent = health.site || 'active';
+    healthPill.classList.remove('hidden', 'warn', 'error');
+    if (health.overall === 'error') {
+      healthPill.classList.add('error');
+      healthPillText.textContent = '✕ Critical Meta hook missing — tap to inspect';
+    } else if (health.overall === 'warn') {
+      healthPill.classList.add('warn');
+      healthPillText.textContent = '⚠️ Meta change / minor warning — tap to inspect';
+    } else {
+      healthPillText.textContent = `✓ All ${health.site} hooks healthy`;
+    }
+
+    for (const c of health.checks) {
+      const row = document.createElement('div');
+      row.className = 'health-item';
+      const lbl = document.createElement('span');
+      lbl.textContent = c.label;
+      const st = document.createElement('span');
+      if (c.ok) {
+        st.className = 'h-ok';
+        st.textContent = 'OK';
+      } else if (c.critical) {
+        st.className = 'h-err';
+        st.textContent = 'FAILED';
+      } else {
+        st.className = 'h-warn';
+        st.textContent = 'WARN';
+      }
+      row.append(lbl, st);
+      healthList.appendChild(row);
+    }
+
+    for (const w of (health.warnings || [])) {
+      const note = document.createElement('div');
+      note.className = 'health-warn-note';
+      note.textContent = `⚠️ ${w.message}`;
+      healthList.appendChild(note);
+    }
+
+    if (health.overall !== 'ok') {
+      const failed = health.checks.filter(c => !c.ok).map(c => c.id);
+      const warns = (health.warnings || []).map(w => `${w.code}: ${w.message}`);
+      const title = `[Meta Change] ${health.site}: ${failed.join(', ') || 'Runtime warning'}`;
+      const body = [
+        `**Site:** ${health.site}`,
+        `**Extension Version:** 1.4.0`,
+        `**Failed Checks:** ${failed.length ? failed.join(', ') : 'none'}`,
+        `**Warnings:** ${warns.length ? warns.join(' | ') : 'none'}`,
+        '',
+        '*(Auto-generated diagnostics — zero private data included.)*'
+      ].join('\n');
+      reportIssueLink.href = `https://github.com/ochna001/social-peek/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      reportIssueLink.classList.remove('hidden');
+    } else {
+      reportIssueLink.classList.add('hidden');
+    }
+  }
+
+  renderHealth(null);
 
   if (chrome.tabs?.query) {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -258,6 +338,11 @@
         } else {
           statusText.textContent = `Ready · ${totalBlocked} blocked this session`;
         }
+      });
+
+      chrome.tabs.sendMessage(tab.id, { type: 'MP_GET_HEALTH' }, (res) => {
+        if (chrome.runtime.lastError || !res || !res.health) return;
+        renderHealth(res.health);
       });
     });
   }
