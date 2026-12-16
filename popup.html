@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Messenger Peek</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">👁️</div>
+      <div>
+        <h1>Social Peek</h1>
+        <p class="sub">Messenger · FB Stories · Instagram</p>
+      </div>
+    </div>
+
+    <div class="status-card" id="statusCard">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Open Messenger, Facebook, or Instagram</span>
+    </div>
+
+    <section class="group">
+      <h2>Peek Triggers</h2>
+
+      <label class="toggle">
+        <span>
+          <strong>Long-Press Chat / Story</strong>
+          <small>Hold left-click on any chat or Story tile</small>
+        </span>
+        <input type="checkbox" id="longPressEnabled" />
+      </label>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <span>Hold duration</span>
+          <strong id="holdValue">350ms</strong>
+        </div>
+        <input type="range" id="holdDurationMs" min="200" max="700" step="25" value="350" />
+      </div>
+
+      <label class="toggle">
+        <span>
+          <strong>Right-Click Chat / Story</strong>
+          <small>Hold Shift + Right-Click for browser menu</small>
+        </span>
+        <input type="checkbox" id="rightClickEnabled" />
+      </label>
+
+      <label class="toggle">
+        <span>
+          <strong>Alt + Click Chat / Story</strong>
+          <small>Instant zero-delay peek</small>
+        </span>
+        <input type="checkbox" id="altClickEnabled" />
+      </label>
+    </section>
+
+    <section class="group">
+      <h2>Stealth Mode (Path B)</h2>
+
+      <label class="toggle">
+        <span>
+          <strong>Global Chat Unseen</strong>
+          <small>Block "Seen" across Messenger &amp; IG DMs</small>
+        </span>
+        <input type="checkbox" id="globalStealth" />
+      </label>
+
+      <label class="toggle">
+        <span>
+          <strong>Global Story Unseen</strong>
+          <small>Block "Seen" across Facebook &amp; IG Stories</small>
+        </span>
+        <input type="checkbox" id="globalStoryStealth" />
+      </label>
+
+      <label class="toggle">
+        <span>
+          <strong>Block Typing Indicator</strong>
+          <small>Hide "typing…" while Chat Unseen is active</small>
+        </span>
+        <input type="checkbox" id="blockTyping" />
+      </label>
+    </section>
+
+    <footer>
+      Path A (Long-Press Peek) reads local cache only — 0% chance of sending Seen.
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
