@@ -16,11 +16,12 @@ An Edge / Chrome Manifest V3 browser extension that brings **iPhone Haptic Touch
      - **Open / Watch Normally:** Opens normally.
      - **Close Preview:** Dismisses cleanly.
 
-## Install Locally (Edge / Chrome)
-1. Clone or download this repository.
-2. Open `edge://extensions` (or `chrome://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and select this repository folder.
-4. Refresh any open `messenger.com`, `facebook.com`, or `instagram.com` tabs.
+## Quick Download & Install (Edge / Chrome)
+1. **Download the extension zip:** [social-peek-v1.2.0.zip](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.2.0.zip)
+2. Unzip the downloaded file into a folder.
+3. Open `edge://extensions` (or `chrome://extensions`) and enable **Developer mode**.
+4. Click **Load unpacked** and select the unzipped folder.
+5. Refresh any open `messenger.com`, `facebook.com`, or `instagram.com` tabs.
 
 ## Privacy
 See [PRIVACY_POLICY.md](./PRIVACY_POLICY.md). Everything runs **100% locally** in your browser — zero external servers, zero analytics, zero tracking.
