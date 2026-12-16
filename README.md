@@ -106,3 +106,5 @@ Instagram’s web app optimistically turns the ring grey in local tab memory as 
 Released under the [MIT License](./LICENSE).
 
 *Social Peek is an independent, unofficial open-source browser extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. (Facebook, Messenger, or Instagram).*
+
+![](https://ochna.goatcounter.com/count?p=/github-repo&t=Social+Peek+GitHub+Repo)
