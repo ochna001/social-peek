@@ -79,6 +79,18 @@
     .btn:hover { transform: translateY(-1px); opacity: 0.94; }
     .btn-primary { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; }
     .btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+    .metrics-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+      margin-top: 22px;
+    }
+    .metric-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      font-size: 12.5px; color: #d1d5db; font-weight: 600;
+    }
+    .metric-chip strong { color: #fff; }
+    .metric-badge { height: 28px; border-radius: 6px; display: block; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 40px 0; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
@@ -115,6 +127,12 @@
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.3.0.zip">⬇ Download v1.3.0 (.zip)</a>
         <a class="btn btn-secondary" href="https://github.com/ochna001/social-peek">View Source on GitHub</a>
+      </div>
+      <div class="metrics-bar" aria-label="Live repository and website metrics">
+        <img class="metric-badge" src="https://komarev.com/ghpvc/?username=ochna001-social-peek-site&label=Site%20Views&color=0084ff&style=flat-square" alt="Website views" />
+        <img class="metric-badge" src="https://komarev.com/ghpvc/?username=ochna001-social-peek&label=Repo%20Views&color=a033ff&style=flat-square" alt="GitHub repository views" />
+        <span class="metric-chip">★ <strong id="ghStars">—</strong> Stars</span>
+        <span class="metric-chip">⬇ <strong id="ghDownloads">—</strong> Release Downloads</span>
       </div>
     </header>
 
@@ -172,5 +190,32 @@
       <p style="margin-top:8px;opacity:0.7;">Unofficial open-source project; not affiliated with Meta Platforms, Inc.</p>
     </footer>
   </main>
+  <script>
+    // Fetch live public GitHub stars & release download counts (read-only)
+    (async () => {
+      try {
+        const [repoRes, relRes] = await Promise.all([
+          fetch('https://api.github.com/repos/ochna001/social-peek'),
+          fetch('https://api.github.com/repos/ochna001/social-peek/releases')
+        ]);
+        if (repoRes.ok) {
+          const repo = await repoRes.json();
+          const el = document.getElementById('ghStars');
+          if (el && typeof repo.stargazers_count === 'number') el.textContent = String(repo.stargazers_count);
+        }
+        if (relRes.ok) {
+          const rels = await relRes.json();
+          let total = 0;
+          if (Array.isArray(rels)) {
+            for (const r of rels) {
+              for (const a of (r.assets || [])) total += Number(a.download_count || 0);
+            }
+          }
+          const el = document.getElementById('ghDownloads');
+          if (el) el.textContent = String(total);
+        }
+      } catch {}
+    })();
+  </script>
 </body>
 </html>
