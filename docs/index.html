@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social Peek — Preview Messenger, Facebook Stories &amp; Instagram Without Seen</title>
+  <meta name="description" content="Free open-source Chrome &amp; Edge Manifest V3 extension for iPhone Haptic Touch–style long-press previews and Unseen (Stealth) Mode on Messenger, Facebook Stories, Instagram Stories, and Instagram DMs. 100% local, zero tracking." />
+  <meta name="keywords" content="messenger unseen extension, preview messenger without seen, facebook story viewer anonymous, instagram story unseen chrome extension, block read receipts messenger, instagram dm unseen, manifest v3 extension" />
+  <link rel="canonical" href="https://ochna001.github.io/social-peek/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ochna001.github.io/social-peek/" />
+  <meta property="og:title" content="Social Peek — Private Message &amp; Story Preview Extension" />
+  <meta property="og:description" content="iOS long-press zero-Seen previews and Stealth Mode for Messenger chats, Facebook Stories, Instagram Stories &amp; DMs. 100% local open-source extension." />
+  <meta property="og:image" content="https://ochna001.github.io/social-peek/social-preview.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Social Peek — Preview Messenger, FB &amp; IG Without Seen" />
+  <meta name="twitter:description" content="Long-press any chat or Story to preview privately without sending Seen. Open-source Manifest V3 extension for Edge, Chrome &amp; Brave." />
+  <meta name="twitter:image" content="https://ochna001.github.io/social-peek/social-preview.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Social Peek",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "softwareVersion": "1.2.0",
+    "license": "https://github.com/ochna001/social-peek/blob/main/LICENSE",
+    "url": "https://ochna001.github.io/social-peek/",
+    "downloadUrl": "https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.2.0.zip",
+    "codeRepository": "https://github.com/ochna001/social-peek",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Open-source Manifest V3 browser extension for iPhone-style long-press zero-Seen previews and Unseen Mode across Messenger, Facebook Stories, Instagram Stories, and Instagram DMs."
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b0e16;
+      --card: rgba(24, 27, 36, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --blue: #0084ff;
+      --purple: #a033ff;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 12% 10%, rgba(0,132,255,0.18), transparent 36%),
+                  radial-gradient(circle at 88% 20%, rgba(160,51,255,0.16), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 48px 20px 72px; }
+    header { text-align: center; margin-bottom: 48px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7; font-size: 13px; font-weight: 600; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 1.1rem; max-width: 680px; margin: 0 auto 28px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 650; text-decoration: none; font-size: 15px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; }
+    .btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 40px 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 0.93rem; color: var(--muted); }
+    section { margin-top: 44px; }
+    h3 { font-size: 1.45rem; margin-bottom: 14px; }
+    ol { padding-left: 22px; color: #d1d5db; display: flex; flex-direction: column; gap: 8px; }
+    code { background: rgba(255,255,255,0.09); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+    details {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 10px;
+    }
+    summary { font-weight: 600; cursor: pointer; }
+    details p { margin-top: 10px; color: var(--muted); font-size: 0.95rem; }
+    footer {
+      margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 0.88rem;
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="pill">● Manifest V3 · 100% Local · Zero Tracking</div>
+      <h1>Social Peek</h1>
+      <p class="lead">
+        iPhone Haptic Touch–style long-press previews and Unseen (Stealth) Mode for
+        <strong>Messenger</strong>, <strong>Facebook Stories</strong>, <strong>Instagram Stories</strong>, and <strong>Instagram DMs</strong> on Edge, Chrome, and Brave.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.2.0.zip">⬇ Download v1.2.0 (.zip)</a>
+        <a class="btn btn-secondary" href="https://github.com/ochna001/social-peek">View Source on GitHub</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <article class="card">
+        <h2>Messenger Chats</h2>
+        <p>Long-press any 1-on-1 or group chat to preview recent messages, E2EE chats, attachments, and unread dividers with 0% chance of sending Seen.</p>
+      </article>
+      <article class="card">
+        <h2>Facebook Stories</h2>
+        <p>Preview full-HD slides and playable MP4 video stories read-only, or watch in Stealth Mode while blocking <code>storiesUpdateSeenState</code>.</p>
+      </article>
+      <article class="card">
+        <h2>Instagram Stories</h2>
+        <p>Long-press any Story ring on the Home tray or profile page to view all slides privately, or watch natively while blocking <code>PolarisStoriesV3SeenMutation</code>.</p>
+      </article>
+      <article class="card">
+        <h2>Instagram DMs</h2>
+        <p>Peek recent Direct Messages, photos, voice notes, and shared Reels—or open threads in Stealth Mode with read receipts and typing indicators blocked.</p>
+      </article>
+    </div>
+
+    <section id="install">
+      <h3>Install in 15 Seconds</h3>
+      <ol>
+        <li>Download <a style="color:#93c5fd" href="https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.2.0.zip">social-peek-v1.2.0.zip</a> and unzip it into a folder.</li>
+        <li>Open <code>edge://extensions</code> or <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+        <li>Refresh <code>messenger.com</code>, <code>facebook.com</code>, or <code>instagram.com</code>, then <strong>long-press (~350ms)</strong>, <strong>right-click</strong>, or <strong>Alt+Click</strong> any chat or Story!</li>
+      </ol>
+    </section>
+
+    <section id="faq">
+      <h3>Frequently Asked Questions</h3>
+      <details>
+        <summary>Is Social Peek safe and private?</summary>
+        <p>Yes. All code is open-source, readable JavaScript with zero obfuscation, zero external servers, and zero analytics. Everything runs strictly inside your browser tab.</p>
+      </details>
+      <details>
+        <summary>How is Long-Press Peek different from Stealth Mode?</summary>
+        <p><strong>Long-Press Peek (Path A)</strong> reads cached/read-only data into a floating preview card without opening the native chat or Story viewer—so no read receipt is ever created. <strong>Stealth Mode (Path B)</strong> opens the full native chat or Story while suppressing outbound read-receipt requests.</p>
+      </details>
+      <details>
+        <summary>Does it work on End-to-End Encrypted (E2EE) Messenger chats?</summary>
+        <p>Yes. Social Peek reads from Messenger’s already-unlocked in-memory ReStore database in read-only mode and guards E2EE read receipts via <code>e2ee_tasks</code> and <code>MAWBridge</code>.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p>
+        MIT Licensed · <a href="https://github.com/ochna001/social-peek">GitHub Repository</a> ·
+        <a href="./privacy.html">Privacy Policy</a> ·
+        <a href="https://github.com/ochna001/social-peek/issues">Report an Issue</a>
+      </p>
+      <p style="margin-top:8px;opacity:0.7;">Unofficial open-source project; not affiliated with Meta Platforms, Inc.</p>
+    </footer>
+  </main>
+</body>
+</html>

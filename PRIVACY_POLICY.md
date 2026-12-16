@@ -18,10 +18,10 @@ To render private message and story previews on `messenger.com`, `facebook.com`,
 
 ## Data Retention & Deletion
 - Message and story previews exist only in temporary tab memory and are cleared immediately when you close the preview or refresh/close the tab.
-- Local preferences stored in `chrome.storage.local` are removed automatically when you uninstall the extension (or clear extension storage in Edge settings).
+- Local preferences stored in `chrome.storage.local` are removed automatically when you uninstall the extension (or clear extension storage in your browser settings).
 
 ## Disclaimer
 Social Peek is an independent, unofficial browser extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
 
 ## Contact
-If you have questions about this privacy policy, open an issue on the extension's repository or contact the developer listed on the Microsoft Edge Add-ons store page.
+If you have questions about this privacy policy, open an issue at [github.com/ochna001/social-peek/issues](https://github.com/ochna001/social-peek/issues).

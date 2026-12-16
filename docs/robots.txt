@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ochna001.github.io/social-peek/sitemap.xml
