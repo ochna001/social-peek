@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Messenger Peek</title>
+  <title>Social Peek</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <div class="logo">👁️</div>
-      <div>
+      <div class="top-text">
         <h1>Social Peek</h1>
         <p class="sub">Messenger · FB Stories · Instagram</p>
       </div>
+      <span class="ver-pill">v1.3</span>
     </div>
 
     <div class="status-card" id="statusCard">
@@ -21,72 +22,119 @@
       <span id="statusText">Open Messenger, Facebook, or Instagram</span>
     </div>
 
-    <section class="group">
-      <h2>Peek Triggers</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabControls" role="tab" aria-selected="true">Controls</button>
+      <button class="tab-btn" id="tabAnalytics" role="tab" aria-selected="false">Analytics</button>
+    </div>
 
-      <label class="toggle">
-        <span>
-          <strong>Long-Press Chat / Story</strong>
-          <small>Hold left-click on any chat or Story tile</small>
-        </span>
-        <input type="checkbox" id="longPressEnabled" />
-      </label>
+    <!-- Controls View -->
+    <div id="viewControls" class="view">
+      <section class="group">
+        <h2>Peek Triggers</h2>
 
-      <div class="slider-row">
-        <div class="slider-head">
-          <span>Hold duration</span>
-          <strong id="holdValue">350ms</strong>
+        <label class="toggle">
+          <span>
+            <strong>Long-Press Chat / Story</strong>
+            <small>Hold left-click on any chat or Story tile</small>
+          </span>
+          <input type="checkbox" id="longPressEnabled" />
+        </label>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>Hold duration</span>
+            <strong id="holdValue">350ms</strong>
+          </div>
+          <input type="range" id="holdDurationMs" min="200" max="700" step="25" value="350" />
         </div>
-        <input type="range" id="holdDurationMs" min="200" max="700" step="25" value="350" />
+
+        <label class="toggle">
+          <span>
+            <strong>Right-Click Chat / Story</strong>
+            <small>Hold Shift + Right-Click for browser menu</small>
+          </span>
+          <input type="checkbox" id="rightClickEnabled" />
+        </label>
+
+        <label class="toggle">
+          <span>
+            <strong>Alt + Click Chat / Story</strong>
+            <small>Instant zero-delay peek</small>
+          </span>
+          <input type="checkbox" id="altClickEnabled" />
+        </label>
+      </section>
+
+      <section class="group">
+        <h2>Stealth Mode (Path B)</h2>
+
+        <label class="toggle">
+          <span>
+            <strong>Global Chat Unseen</strong>
+            <small>Block "Seen" across Messenger &amp; IG DMs</small>
+          </span>
+          <input type="checkbox" id="globalStealth" />
+        </label>
+
+        <label class="toggle">
+          <span>
+            <strong>Global Story Unseen</strong>
+            <small>Block "Seen" across Facebook &amp; IG Stories</small>
+          </span>
+          <input type="checkbox" id="globalStoryStealth" />
+        </label>
+
+        <label class="toggle">
+          <span>
+            <strong>Block Typing Indicator</strong>
+            <small>Hide "typing…" while Chat Unseen is active</small>
+          </span>
+          <input type="checkbox" id="blockTyping" />
+        </label>
+      </section>
+    </div>
+
+    <!-- Local Analytics View -->
+    <div id="viewAnalytics" class="view hidden">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val" id="kpiPeeks">0</div>
+          <div class="kpi-lbl">Peeks</div>
+        </div>
+        <div class="kpi kpi-green">
+          <div class="kpi-val" id="kpiBlocked">0</div>
+          <div class="kpi-lbl">Seen Blocked</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val" id="kpiTyping">0</div>
+          <div class="kpi-lbl">Typing Hidden</div>
+        </div>
       </div>
 
-      <label class="toggle">
-        <span>
-          <strong>Right-Click Chat / Story</strong>
-          <small>Hold Shift + Right-Click for browser menu</small>
-        </span>
-        <input type="checkbox" id="rightClickEnabled" />
-      </label>
+      <section class="group">
+        <div class="sec-head">
+          <h2>Last 7 Days Activity</h2>
+          <div class="legend">
+            <span class="leg-item"><i class="sw sw-peek"></i>Peeks</span>
+            <span class="leg-item"><i class="sw sw-block"></i>Blocked</span>
+          </div>
+        </div>
+        <div class="chart" id="dailyChart"></div>
+      </section>
 
-      <label class="toggle">
-        <span>
-          <strong>Alt + Click Chat / Story</strong>
-          <small>Instant zero-delay peek</small>
-        </span>
-        <input type="checkbox" id="altClickEnabled" />
-      </label>
-    </section>
+      <section class="group">
+        <h2>By Platform</h2>
+        <div class="plat-list" id="platformList"></div>
+      </section>
 
-    <section class="group">
-      <h2>Stealth Mode (Path B)</h2>
-
-      <label class="toggle">
-        <span>
-          <strong>Global Chat Unseen</strong>
-          <small>Block "Seen" across Messenger &amp; IG DMs</small>
-        </span>
-        <input type="checkbox" id="globalStealth" />
-      </label>
-
-      <label class="toggle">
-        <span>
-          <strong>Global Story Unseen</strong>
-          <small>Block "Seen" across Facebook &amp; IG Stories</small>
-        </span>
-        <input type="checkbox" id="globalStoryStealth" />
-      </label>
-
-      <label class="toggle">
-        <span>
-          <strong>Block Typing Indicator</strong>
-          <small>Hide "typing…" while Chat Unseen is active</small>
-        </span>
-        <input type="checkbox" id="blockTyping" />
-      </label>
-    </section>
+      <div class="stats-foot">
+        <span id="sinceLabel">100% local · Tracking since today</span>
+        <button class="reset-btn" id="resetStatsBtn">Reset Stats</button>
+      </div>
+    </div>
 
     <footer>
-      Path A (Long-Press Peek) reads local cache only — 0% chance of sending Seen.
+      100% local on-device · Zero external servers or tracking.
     </footer>
   </div>
   <script src="popup.js"></script>

@@ -7,12 +7,12 @@
 **iPhone Haptic Touch–style long-press previews and Unseen (Stealth) Mode for Messenger, Facebook Stories, Instagram Stories, and Instagram DMs on Edge, Chrome, and Brave.**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0084ff?style=for-the-badge)](./manifest.json)
-[![Version](https://img.shields.io/badge/Version-1.2.0-a033ff?style=for-the-badge)](https://github.com/ochna001/social-peek/releases)
+[![Version](https://img.shields.io/badge/Version-1.3.0-a033ff?style=for-the-badge)](https://github.com/ochna001/social-peek/releases)
 [![Browsers](https://img.shields.io/badge/Edge%20%7C%20Chrome%20%7C%20Brave-Supported-10b981?style=for-the-badge)](#quick-download--install)
 [![Privacy](https://img.shields.io/badge/100%25%20Local-Zero%20Tracking-34d399?style=for-the-badge)](./PRIVACY_POLICY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](./LICENSE)
 
-[Download v1.2.0 (.zip)](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.2.0.zip) · [Live Landing Page](https://ochna001.github.io/social-peek/) · [Features](#supported-platforms--features) · [How It Works](#how-it-works-under-the-hood) · [FAQ](#frequently-asked-questions) · [Privacy Policy](./PRIVACY_POLICY.md)
+[Download v1.3.0 (.zip)](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.3.0.zip) · [Live Landing Page](https://ochna001.github.io/social-peek/) · [Features](#supported-platforms--features) · [How It Works](#how-it-works-under-the-hood) · [FAQ](#frequently-asked-questions) · [Privacy Policy](./PRIVACY_POLICY.md)
 
 </div>
 
@@ -44,7 +44,7 @@ Most "unseen" extensions blindly block network requests (which breaks chat loadi
 
 Works on **Microsoft Edge**, **Google Chrome**, **Brave**, **Arc**, **Opera**, and **Vivaldi** (any Chromium browser supporting Manifest V3):
 
-1. **Download the release zip:** [**social-peek-v1.2.0.zip**](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.2.0.zip)
+1. **Download the release zip:** [**social-peek-v1.3.0.zip**](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.3.0.zip)
 2. Unzip the archive into any permanent folder on your computer.
 3. Open `edge://extensions` (or `chrome://extensions`) and enable **Developer mode**.
 4. Click **Load unpacked** and select the unzipped folder.
@@ -61,7 +61,7 @@ Works on **Microsoft Edge**, **Google Chrome**, **Brave**, **Arc**, **Opera**, a
 | **Shift + Right-Click** | Opens the browser's normal native context menu |
 | **Alt + Click** | Instant zero-delay Peek |
 | **Esc** or click outside | Closes the preview cleanly without marking anything Seen |
-| **Toolbar Icon** | Configure triggers, hold duration, Global Chat Unseen, and Global Story Unseen |
+| **Toolbar Icon** | Switch between **Controls** (triggers, hold duration, Global Unseen toggles) and **Analytics** (local lifetime peeks, Seen blocked, 7-day activity chart & per-platform breakdown) |
 
 ---
 

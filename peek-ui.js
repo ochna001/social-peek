@@ -58,11 +58,90 @@
     });
   }
 
+  // ---------- Local On-Device Privacy Stats (Zero External Tracking) ----------
+
+  function createEmptyStats() {
+    return {
+      totalPeeks: 0,
+      totalSeenBlocked: 0,
+      totalTypingBlocked: 0,
+      byPlatform: {
+        messenger: { peeks: 0, blocked: 0 },
+        fbStories: { peeks: 0, blocked: 0 },
+        igStories: { peeks: 0, blocked: 0 },
+        igDms: { peeks: 0, blocked: 0 }
+      },
+      daily: {},
+      sinceTs: Date.now()
+    };
+  }
+
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  let statsQueue = Promise.resolve();
+
+  function recordLocalStat(platform, eventType, kind = 'seen') {
+    if (!chrome?.storage?.local) return;
+    statsQueue = statsQueue.then(() => new Promise((resolve) => {
+      chrome.storage.local.get({ mpStats: null }, (res) => {
+        const st = res && res.mpStats && typeof res.mpStats === 'object'
+          ? res.mpStats
+          : createEmptyStats();
+
+        if (!st.byPlatform || typeof st.byPlatform !== 'object') {
+          st.byPlatform = createEmptyStats().byPlatform;
+        }
+        if (!st.byPlatform[platform]) {
+          st.byPlatform[platform] = { peeks: 0, blocked: 0 };
+        }
+        if (!st.daily || typeof st.daily !== 'object') st.daily = {};
+        if (!st.sinceTs) st.sinceTs = Date.now();
+
+        const day = todayKey();
+        if (!st.daily[day]) st.daily[day] = { peeks: 0, blocked: 0 };
+
+        if (eventType === 'peek') {
+          st.totalPeeks = (st.totalPeeks || 0) + 1;
+          st.byPlatform[platform].peeks = (st.byPlatform[platform].peeks || 0) + 1;
+          st.daily[day].peeks = (st.daily[day].peeks || 0) + 1;
+        } else if (eventType === 'blocked') {
+          if (kind === 'typing') {
+            st.totalTypingBlocked = (st.totalTypingBlocked || 0) + 1;
+          } else {
+            st.totalSeenBlocked = (st.totalSeenBlocked || 0) + 1;
+            st.byPlatform[platform].blocked = (st.byPlatform[platform].blocked || 0) + 1;
+            st.daily[day].blocked = (st.daily[day].blocked || 0) + 1;
+          }
+        }
+
+        // Keep only the last 14 days of daily buckets
+        const keys = Object.keys(st.daily).sort();
+        while (keys.length > 14) {
+          const oldest = keys.shift();
+          delete st.daily[oldest];
+        }
+
+        chrome.storage.local.set({ mpStats: st }, () => resolve());
+      });
+    })).catch(() => {});
+  }
+
   window.addEventListener('message', (ev) => {
     if (ev.source !== window || !ev.data || ev.data.ns !== NS || ev.data.dir !== 'MAIN_TO_UI') {
       return;
     }
     const { type, reqId } = ev.data;
+
+    if (type === 'STATS_EVENT' && ev.data.event === 'blocked') {
+      recordLocalStat(ev.data.platform || 'messenger', 'blocked', ev.data.kind || 'seen');
+      return;
+    }
 
     if (type === 'STEALTH_UPDATE') {
       stealthState = {
@@ -278,12 +357,16 @@
   function triggerPeek(found) {
     if (!found) return;
     if (found.kind === 'story') {
+      recordLocalStat('fbStories', 'peek');
       openStoryPeekModal(found.bucketId, found.cardId, found.anchor, { isInstagram: false });
     } else if (found.kind === 'ig_story') {
+      recordLocalStat('igStories', 'peek');
       openStoryPeekModal(found.bucketId, '', found.anchor, { isInstagram: true, username: found.username });
     } else if (found.kind === 'ig_dm') {
+      recordLocalStat('igDms', 'peek');
       openPeekModal(found.threadId, found.anchor, { isInstagram: true, fallbackTitle: found.fallbackTitle });
     } else {
+      recordLocalStat('messenger', 'peek');
       openPeekModal(found.threadId, found.anchor, { isInstagram: false });
     }
   }

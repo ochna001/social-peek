@@ -159,7 +159,12 @@
     }
     const key = threadId || getCurrentUrlThreadId() || getCurrentUrlStoryBucketId() || 'global';
     state.blockedByThread.set(key, (state.blockedByThread.get(key) || 0) + 1);
+    const platform = isInstagram()
+      ? (isStory ? 'igStories' : 'igDms')
+      : (isStory ? 'fbStories' : 'messenger');
+    const kind = /typing/i.test(String(detail || '')) ? 'typing' : 'seen';
     console.info(`[Messenger Peek] Blocked ${detail} via ${layer} (chat: ${state.blockedCount}, story: ${state.storyBlockedCount})`);
+    postToUI('STATS_EVENT', { event: 'blocked', platform, kind });
     postToUI('STEALTH_UPDATE', getStealthSnapshot());
   }
 
