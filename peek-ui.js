@@ -313,15 +313,28 @@
     return location.hostname.includes('instagram.com');
   }
 
+  const IG_RESERVED_PATHS = new Set([
+    'p', 'reel', 'reels', 'stories', 'explore', 'direct', 'accounts',
+    'tv', 'tags', 'locations', 'audio', 'ar', 'about', 'legal', 'developer'
+  ]);
+
+  function extractIgUsernameFromHref(href) {
+    if (!href) return '';
+    const m = String(href).match(/^\/([A-Za-z0-9._]+)\/?(?:[?#]|$)/);
+    if (!m) return '';
+    const u = m[1];
+    return IG_RESERVED_PATHS.has(u.toLowerCase()) ? '' : u;
+  }
+
   function findIgStoryTarget(target) {
     if (!isInstagramHost()) return null;
     if (!target || !(target instanceof Element)) return null;
     if (target.closest('#mp-overlay') || target.closest('#mp-stealth-banner')) return null;
 
-    // 1. Story tray button: aria-label="Story by <username>, ..."
-    const btn = target.closest('[role="button"], button, a[href*="/stories/"]');
+    const btn = target.closest('[role="button"], button, a');
     if (!btn) return null;
 
+    // 1. Story tray button: aria-label="Story by <username>, ..."
     const aria = (btn.getAttribute('aria-label') || '').trim();
     const ariaMatch = aria.match(/^Story by\s+([^,]+)/i);
     if (ariaMatch) {
@@ -345,17 +358,61 @@
       };
     }
 
-    // 3. Profile page Story ring (header avatar button with <canvas> ring)
-    const profMatch = location.pathname.match(/^\/([A-Za-z0-9._]+)\/?$/);
-    if (profMatch && !['direct', 'explore', 'reels', 'stories', 'accounts'].includes(profMatch[1])) {
-      if (btn.closest('header') && btn.querySelector('canvas') && btn.querySelector('img')) {
-        return {
-          kind: 'ig_story',
-          anchor: btn,
-          username: profMatch[1],
-          bucketId: profMatch[1].toLowerCase()
-        };
+    // 3. Universal Story ring detection anywhere on Instagram
+    //    (Feed post headers, Hover profile cards, Post modals, Profile pages)
+    //    Instagram draws a small <canvas> ring around the avatar <img> whenever a user has an active Story.
+    if (btn.closest('nav') || location.pathname.startsWith('/direct')) return null;
+
+    const ringScope = btn.querySelector('canvas') ? btn
+      : (btn.parentElement && btn.parentElement.querySelector('canvas') ? btn.parentElement : null);
+    if (!ringScope) return null;
+
+    const canvas = ringScope.querySelector('canvas');
+    const img = ringScope.querySelector('img') || btn.querySelector('img');
+    if (!canvas || !img) return null;
+
+    const cRect = canvas.getBoundingClientRect();
+    // Ensure this is an avatar ring (roughly 28px–220px), not a full-size media canvas
+    if (cRect.width < 24 || cRect.width > 230 || cRect.height < 24 || cRect.height > 230) return null;
+
+    // Resolve username: (a) img alt "<user>'s profile picture", (b) btn href, (c) nearby profile link, (d) profile URL
+    let username = '';
+    const alt = (img.getAttribute('alt') || '').trim();
+    const altMatch = alt.match(/^([A-Za-z0-9._]+)(?:'s|’s)\s+profile picture/i);
+    if (altMatch && !IG_RESERVED_PATHS.has(altMatch[1].toLowerCase())) {
+      username = altMatch[1];
+    }
+
+    if (!username) {
+      username = extractIgUsernameFromHref(href);
+    }
+
+    if (!username) {
+      const container =
+        btn.closest('header') ||
+        btn.parentElement?.parentElement ||
+        btn.closest('[role="dialog"]') ||
+        btn.closest('article');
+      if (container) {
+        const links = container.querySelectorAll('a[href^="/"]');
+        for (const a of links) {
+          const u = extractIgUsernameFromHref(a.getAttribute('href'));
+          if (u) { username = u; break; }
+        }
       }
+    }
+
+    if (!username) {
+      username = extractIgUsernameFromHref(location.pathname);
+    }
+
+    if (username) {
+      return {
+        kind: 'ig_story',
+        anchor: btn,
+        username,
+        bucketId: username.toLowerCase()
+      };
     }
 
     return null;
