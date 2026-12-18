@@ -12,7 +12,6 @@
 [![Privacy](https://img.shields.io/badge/100%25%20Local-Zero%20Tracking-34d399?style=for-the-badge)](./PRIVACY_POLICY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](./LICENSE)
 
-![Repo Views](https://komarev.com/ghpvc/?username=ochna001-social-peek&label=Repo%20Views&color=0084ff&style=for-the-badge)
 [![Total Downloads](https://img.shields.io/github/downloads/ochna001/social-peek/total?style=for-the-badge&color=10b981&label=Downloads)](https://github.com/ochna001/social-peek/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/ochna001/social-peek?style=for-the-badge&color=f59e0b&label=Stars)](https://github.com/ochna001/social-peek/stargazers)
 
