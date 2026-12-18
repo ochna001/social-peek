@@ -272,14 +272,36 @@
   const GRAPHQL_READ_RE = /change_read_status|mark_thread_read|MarkThreadRead|UpdateReadReceipt|mark_read|mark_seen|DirectThreadMarkSeen|PolarisDirectMarkSeen|\/direct_v2\/threads\/[^/]+\/items\/[^/]+\/seen/i;
   const STORY_SEEN_RE = /storiesUpdateSeenState|UpdateSeenState|StorySeen|MarkStorySeen|DirectMessageStorySeen|StoryCardSeen|unified_story_seen|mark_story_seen|bucket_seen|StoriesMarkSeen|PolarisStoriesV3SeenMutation|StoriesSeenMutation|\/stories\/reel\/seen|reel_seen|viewSeenAt/i;
 
+  // Capture initial SSR profile username at document_start so SPA navigation never reuses stale SSR profile_id
+  const INITIAL_IG_PATH_USER = location.hostname.includes('instagram.com')
+    ? (location.pathname.replace(/^\/|\/$/g, '').split('/')[0] || '').toLowerCase()
+    : '';
+
   // Passive in-memory caches populated automatically from Instagram's normal API responses
   const igCache = {
-    storiesByUser: new Map(), // lowercase username -> { userId, username, fullName, avatarUrl, isCloseFriends, items: [] }
+    usersByName: new Map(),   // lowercase username -> { userId, username, fullName, avatarUrl }
+    storiesByUser: new Map(), // lowercase username -> { userId, username, fullName, avatarUrl, isCloseFriends, items: [], itemsFetchedAt: 0 }
     storiesById: new Map(),   // userId string -> same object
     dmThreads: new Map(),     // thread_id -> normalized thread object
     dmByTitle: new Map(),     // lowercase title/username -> thread_id
     viewerId: ''
   };
+
+  function rememberIgUser(u) {
+    if (!u || typeof u !== 'object') return;
+    const username = typeof u.username === 'string' ? u.username.trim() : '';
+    const rawId = u.pk || u.id || u.pk_id || '';
+    const userId = typeof rawId === 'number' || typeof rawId === 'string' ? String(rawId).trim() : '';
+    if (!username || !/^\d{4,}$/.test(userId)) return;
+    const key = username.toLowerCase();
+    const prev = igCache.usersByName.get(key) || {};
+    igCache.usersByName.set(key, {
+      userId,
+      username,
+      fullName: (typeof u.full_name === 'string' && u.full_name) || prev.fullName || '',
+      avatarUrl: (typeof u.profile_pic_url === 'string' && u.profile_pic_url) || prev.avatarUrl || ''
+    });
+  }
 
   function getIgCookie(name) {
     const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
@@ -321,6 +343,7 @@
     if (!reel || typeof reel !== 'object') return;
     const u = reel.user || reel.owner;
     if (!u || typeof u !== 'object') return;
+    rememberIgUser(u);
     const username = String(u.username || '').trim();
     const userId = String(u.pk || u.id || reel.id || '').replace(/^highlight:/, '');
     if (!username && !userId) return;
@@ -328,13 +351,15 @@
     const key = username.toLowerCase();
     const prev = (key && igCache.storiesByUser.get(key)) || (userId && igCache.storiesById.get(userId)) || {};
     const parsedItems = normalizeIgStoryItems(reel.items);
+    const hasFreshItems = parsedItems.length > 0;
     const entry = {
       userId: userId || prev.userId || '',
       username: username || prev.username || '',
       fullName: u.full_name || prev.fullName || username || '',
       avatarUrl: u.profile_pic_url || prev.avatarUrl || '',
       isCloseFriends: Boolean(reel.has_besties_media || prev.isCloseFriends),
-      items: parsedItems.length > 0 ? parsedItems : (prev.items || [])
+      items: hasFreshItems ? parsedItems : (prev.items || []),
+      itemsFetchedAt: hasFreshItems ? Date.now() : (prev.itemsFetchedAt || 0)
     };
     if (key) igCache.storiesByUser.set(key, entry);
     if (entry.userId) igCache.storiesById.set(entry.userId, entry);
@@ -487,11 +512,20 @@
 
   function sniffIgResponseJson(url, text) {
     if (!isInstagram() || !text || text.length < 20) return;
-    if (!/reels_tray|reels_media|direct_v2|graphql\/query/i.test(url || '')) return;
+    if (!/reels_tray|reels_media|direct_v2|graphql\/query|\/api\/v1\/users|web_profile_info|topsearch/i.test(url || '')) return;
     try {
       const json = JSON.parse(text);
+      const visited = new WeakSet();
       const scan = (node, depth = 0) => {
-        if (!node || typeof node !== 'object' || depth > 7) return;
+        if (!node || typeof node !== 'object' || depth > 8) return;
+        if (visited.has(node)) return;
+        visited.add(node);
+
+        // Harvest any username <-> numeric userId mapping from SPA profile/feed/search responses
+        if (typeof node.username === 'string' && (node.pk || node.id || node.pk_id)) {
+          rememberIgUser(node);
+        }
+
         if (Array.isArray(node.tray)) {
           for (const r of node.tray) ingestIgReel(r);
         }
@@ -500,8 +534,9 @@
         }
         if (Array.isArray(node.edges)) {
           for (const edge of node.edges) {
-            if (edge && edge.node && (edge.node.items || edge.node.user)) {
-              ingestIgReel(edge.node);
+            if (edge && edge.node) {
+              if (edge.node.items || edge.node.user) ingestIgReel(edge.node);
+              scan(edge.node, depth + 1);
             }
           }
         }
@@ -515,14 +550,33 @@
         if (node.thread && node.thread.thread_id) {
           ingestIgDmThread(node.thread, '');
         }
-        for (const k of [
-          'data',
-          'xdt_api__v1__feed__reels_tray',
-          'xdt_api__v1__feed__reels_media',
-          'xdt_api__v1__feed__reels_media__connection',
-          'xdt_api__v1__direct_v2__inbox'
-        ]) {
-          if (node[k] && typeof node[k] === 'object') scan(node[k], depth + 1);
+        if (node.user && typeof node.user === 'object') {
+          rememberIgUser(node.user);
+        }
+        if (Array.isArray(node.users)) {
+          for (const item of node.users.slice(0, 30)) {
+            if (item && item.user) rememberIgUser(item.user);
+            else rememberIgUser(item);
+          }
+        }
+
+        if (Array.isArray(node)) {
+          for (const item of node.slice(0, 25)) {
+            if (item && typeof item === 'object') scan(item, depth + 1);
+          }
+        } else {
+          for (const [k, v] of Object.entries(node)) {
+            if (!v || typeof v !== 'object') continue;
+            if (
+              k === 'data' ||
+              k === 'user' ||
+              k.startsWith('xdt_') ||
+              k === 'owner' ||
+              k === 'node'
+            ) {
+              scan(v, depth + 1);
+            }
+          }
         }
       };
       scan(json, 0);
@@ -578,7 +632,7 @@
         } catch {}
       }
       const promise = origFetch.apply(this, arguments);
-      if (isInstagram() && /reels_tray|reels_media|direct_v2|graphql\/query/i.test(url)) {
+      if (isInstagram() && /reels_tray|reels_media|direct_v2|graphql\/query|\/api\/v1\/users|web_profile_info|topsearch/i.test(url)) {
         promise.then((res) => {
           try {
             if (res && res.ok) {
@@ -625,7 +679,7 @@
           }
         } catch {}
       }
-      if (isInstagram() && /reels_tray|reels_media|direct_v2|graphql\/query/i.test(reqUrl)) {
+      if (isInstagram() && /reels_tray|reels_media|direct_v2|graphql\/query|\/api\/v1\/users|web_profile_info|topsearch/i.test(reqUrl)) {
         this.addEventListener('load', function onIgXhrLoad() {
           try {
             if (typeof this.responseText === 'string') {
@@ -1405,8 +1459,19 @@
     let ownerAvatar = '';
     let isCloseFriends = false;
 
+    const targetBucketStr = String(bucketId);
     const scanChunk = (obj, depth = 0) => {
       if (!obj || typeof obj !== 'object' || depth > 12) return;
+
+      // Skip neighboring buckets returned in the viewer carousel that don't match our requested bucketId
+      if (
+        (obj.unified_stories || obj.story_bucket_owner || /Bucket/i.test(obj.__typename || '')) &&
+        obj.id != null &&
+        String(obj.id) !== targetBucketStr
+      ) {
+        return;
+      }
+
       if (obj.story_bucket_owner && typeof obj.story_bucket_owner === 'object') {
         if (!ownerName && (obj.story_bucket_owner.name || obj.story_bucket_owner.short_name)) {
           ownerName = obj.story_bucket_owner.name || obj.story_bucket_owner.short_name;
@@ -1660,26 +1725,57 @@
 
   function findIgProfileIdFromSsr(username) {
     const clean = String(username || '').toLowerCase();
-    let fallbackId = '';
+    if (!clean) return '';
+    const esc = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const reBefore = new RegExp(`"(?:id|pk)"\\s*:\\s*"?(\\d{4,})"?[^}]{0,260}"username"\\s*:\\s*"${esc}"`, 'i');
+    const reAfter = new RegExp(`"username"\\s*:\\s*"${esc}"[^}]{0,260}"(?:id|pk)"\\s*:\\s*"?(\\d{4,})"?`, 'i');
+
+    let initialSsrProfileId = '';
     for (const s of document.querySelectorAll('script[type="application/json"]')) {
       const txt = s.textContent || '';
       if (!txt || txt.length > 500000) continue;
-      if (clean && txt.toLowerCase().includes(`"${clean}"`)) {
-        const m1 = txt.match(/"profile_id"\s*:\s*"(\d+)"/);
-        if (m1) return m1[1];
-        const m2 = txt.match(new RegExp(`"id"\\s*:\\s*"(\\d+)"[^}]{0,300}"username"\\s*:\\s*"${clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'i'));
-        if (m2) return m2[1];
-        const m3 = txt.match(new RegExp(`"username"\\s*:\\s*"${clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^}]{0,300}"(?:id|pk)"\\s*:\\s*"?(\\d+)"?`, 'i'));
-        if (m3) return m3[1];
+      if (txt.toLowerCase().includes(`"${clean}"`)) {
+        const mBefore = txt.match(reBefore);
+        if (mBefore) return mBefore[1];
+        const mAfter = txt.match(reAfter);
+        if (mAfter) return mAfter[1];
       }
-      if (!fallbackId) {
-        const mf = txt.match(/"profile_id"\s*:\s*"(\d+)"/);
-        if (mf) fallbackId = mf[1];
+      if (!initialSsrProfileId) {
+        const mf = txt.match(/"profile_id"\s*:\s*"(\d{4,})"/);
+        if (mf) initialSsrProfileId = mf[1];
       }
     }
-    // Only use generic fallbackId if we're currently on that user's profile page
-    const pathUser = location.pathname.replace(/^\/|\/$/g, '').split('/')[0].toLowerCase();
-    if (fallbackId && clean && pathUser === clean) return fallbackId;
+    // ONLY trust the initial HTML's generic profile_id if we are still on the SAME account that originally loaded!
+    if (initialSsrProfileId && INITIAL_IG_PATH_USER && clean === INITIAL_IG_PATH_USER) {
+      return initialSsrProfileId;
+    }
+    return '';
+  }
+
+  async function resolveIgUserIdBySearch(username) {
+    const clean = String(username || '').trim().replace(/^@/, '');
+    const key = clean.toLowerCase();
+    if (!clean) return '';
+
+    // 1. Try Instagram's read-only topsearch API (fast, exact username match)
+    for (const url of [
+      `/api/v1/web/search/topsearch/?context=blended&query=${encodeURIComponent(clean)}`,
+      `/api/v1/users/search/?q=${encodeURIComponent(clean)}`
+    ]) {
+      try {
+        const json = await igReadJson(url);
+        const list = (json && Array.isArray(json.users)) ? json.users : [];
+        for (const item of list) {
+          const u = (item && item.user) || item;
+          if (!u) continue;
+          rememberIgUser(u);
+          if (String(u.username || '').toLowerCase() === key) {
+            const uid = String(u.pk || u.id || '');
+            if (/^\d{4,}$/.test(uid)) return uid;
+          }
+        }
+      } catch {}
+    }
     return '';
   }
 
@@ -1743,10 +1839,17 @@
   async function peekIgStory(username, userIdHint) {
     const cleanUser = String(username || '').trim().replace(/^@/, '');
     const key = cleanUser.toLowerCase();
-    let cached = (key && igCache.storiesByUser.get(key)) || (userIdHint && igCache.storiesById.get(String(userIdHint))) || null;
+    const STORY_TTL_MS = 2 * 60 * 1000;
 
-    // 1. Resolve userId: cache -> reels_tray -> SSR profile_id
-    let userId = (cached && cached.userId) || String(userIdHint || '');
+    let cached = (key && igCache.storiesByUser.get(key)) || (userIdHint && igCache.storiesById.get(String(userIdHint))) || null;
+    const knownUser = key ? igCache.usersByName.get(key) : null;
+
+    // 1. Resolve userId in priority order: live sniffed usersByName -> story cache -> reels_tray -> safe SSR -> search API
+    let userId =
+      (knownUser && knownUser.userId) ||
+      (cached && cached.userId) ||
+      String(userIdHint || '');
+
     if (!userId && cleanUser) {
       try {
         const trayJson = await igReadJson('/api/v1/feed/reels_tray/');
@@ -1754,7 +1857,8 @@
           for (const r of trayJson.tray) ingestIgReel(r);
         }
         cached = igCache.storiesByUser.get(key) || cached;
-        userId = (cached && cached.userId) || userId;
+        const u2 = igCache.usersByName.get(key);
+        userId = (u2 && u2.userId) || (cached && cached.userId) || userId;
       } catch {}
     }
 
@@ -1762,20 +1866,43 @@
       userId = findIgProfileIdFromSsr(cleanUser);
     }
 
-    // 2. If slides aren't cached yet, fetch via Polaris read-only GraphQL query (NEVER sends Seen!)
-    if ((!cached || !cached.items || cached.items.length === 0) && userId) {
+    if (!userId && cleanUser) {
+      userId = await resolveIgUserIdBySearch(cleanUser);
+    }
+
+    // 2. Fetch fresh slides via Polaris read-only GraphQL if not cached or older than TTL (NEVER sends Seen!)
+    const hasFreshCache = Boolean(
+      cached &&
+      cached.items &&
+      cached.items.length > 0 &&
+      (!userId || !cached.userId || cached.userId === userId) &&
+      (Date.now() - (cached.itemsFetchedAt || 0) < STORY_TTL_MS)
+    );
+
+    if (!hasFreshCache && userId) {
       try {
         await fetchIgStoryViaGraphQL(userId);
-        cached = igCache.storiesById.get(userId) || igCache.storiesByUser.get(key) || cached;
+        const byId = igCache.storiesById.get(userId);
+        if (byId && (!key || !byId.username || byId.username.toLowerCase() === key)) {
+          cached = byId;
+        } else {
+          cached = igCache.storiesByUser.get(key) || byId || null;
+        }
       } catch {}
     }
 
+    // Guard against mismatched user cache
+    if (cached && key && cached.username && cached.username.toLowerCase() !== key) {
+      cached = null;
+    }
+
+    const uFinal = key ? igCache.usersByName.get(key) : null;
     const cards = (cached && cached.items) || [];
     return {
       bucketId: key || userId,
       aliases: [key, userId].filter(Boolean),
-      ownerName: (cached && (cached.fullName || cached.username)) || cleanUser || 'Instagram Story',
-      ownerAvatar: (cached && cached.avatarUrl) || '',
+      ownerName: (cached && (cached.fullName || cached.username)) || (uFinal && (uFinal.fullName || uFinal.username)) || cleanUser || 'Instagram Story',
+      ownerAvatar: (cached && cached.avatarUrl) || (uFinal && uFinal.avatarUrl) || '',
       isSeen: false,
       isCloseFriends: Boolean(cached && cached.isCloseFriends),
       totalCachedCards: cards.length,

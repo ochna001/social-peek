@@ -829,6 +829,7 @@
         const res = opts.isInstagram
           ? await callMain('PEEK_IG_DM', { threadId, fallbackTitle: fallback.name }, 6000)
           : await callMain('PEEK_THREAD', { threadId, limit: 35 });
+        if (currentOverlay !== overlay) return;
         const data = res.data;
         currentPeekData = data;
 
@@ -1261,6 +1262,7 @@
       const res = opts.isInstagram
         ? await callMain('PEEK_IG_STORY', { username: opts.username || bucketId }, 7000)
         : await callMain('PEEK_STORY', { bucketId, cardId }, 7000);
+      if (currentOverlay !== overlay) return;
       const data = res.data;
       if (Array.isArray(data.aliases) && data.aliases.length > 0) {
         storyAliases = data.aliases;
