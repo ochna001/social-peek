@@ -16,7 +16,7 @@
 [![Total Downloads](https://img.shields.io/github/downloads/ochna001/social-peek/total?style=for-the-badge&color=10b981&label=Downloads)](https://github.com/ochna001/social-peek/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/ochna001/social-peek?style=for-the-badge&color=f59e0b&label=Stars)](https://github.com/ochna001/social-peek/stargazers)
 
-[Download v1.4.2 (.zip)](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.4.2.zip) · [Live Landing Page](https://ochna001.github.io/social-peek/) · [Features](#supported-platforms--features) · [How It Works](#how-it-works-under-the-hood) · [FAQ](#frequently-asked-questions) · [Privacy Policy](./PRIVACY_POLICY.md)
+[Download v1.4.2 (.zip)](https://github.com/ochna001/social-peek/raw/main/releases/social-peek-v1.4.2.zip) · [Watch Demo](https://ochna001.github.io/social-peek/#demo) · [Live Landing Page](https://ochna001.github.io/social-peek/) · [Features](#supported-platforms--features) · [How It Works](#how-it-works-under-the-hood) · [FAQ](#frequently-asked-questions) · [Privacy Policy](./PRIVACY_POLICY.md)
 
 </div>
 
@@ -106,6 +106,6 @@ Instagram’s web app optimistically turns the ring grey in local tab memory as 
 
 Released under the [MIT License](./LICENSE).
 
-*Social Peek is an independent, unofficial open-source browser extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. (Facebook, Messenger, or Instagram).*
+*Social Peek is an independent, unofficial open-source browser extension provided strictly for personal and educational use. It is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. (Facebook, Messenger, or Instagram). Use responsibly and at your own discretion.*
 
 ![](https://ochna.goatcounter.com/count?p=/github-repo&t=Social+Peek+GitHub+Repo)
