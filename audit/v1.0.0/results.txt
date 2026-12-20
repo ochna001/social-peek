@@ -1,0 +1,15 @@
+1.0.0 89cd72c682a39e7e36a6047f9977eae1d578dbeabb1cf27a868d01acabadf393
+Chromium 149.0.7827.55
+PASS DM inbox, avatar request, same-page visibility confirmed
+PASS right-click, Escape, Alt-click, offline cached text, long press
+PASS account change and simulated 31-minute cache expiry
+PASS delayed previous-account response discarded
+PASS fallback UI /stories/highlights/123456789/
+PASS fallback UI /stories/demotest/
+PASS fallback UI /stories/123456789/123456789/
+PASS fallback UI /t/123456789/
+PASS Instagram story and Highlight image/video selection and navigation
+PASS simulated Facebook GraphQL story caption
+PASS simulated Messenger read-only message preview
+PASS diagnostic filtering and counter field restrictions
+PASS popup, totals, settings, analytics, synthetic chat/story receipt filtering and ordinary request

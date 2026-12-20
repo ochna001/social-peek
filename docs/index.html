@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google-site-verification" content="wgfxbFXfwJ8fsZWU-Uy9Co6vOOTOww7kn2aGZeA40P8" />
+  <link rel="icon" href="./icon128.png">
+  <title>Social Peek — Preview Messenger, Facebook Stories &amp; Instagram</title>
+  <meta name="description" content="Free open-source Chrome &amp; Edge Manifest V3 extension for iPhone Haptic Touch–style long-press previews and Unseen (Stealth) Mode on Messenger, Facebook Stories, Instagram Stories, and Instagram DMs. Read the privacy audit and verify the ZIP." />
+  <link rel="canonical" href="https://ochna001.github.io/social-peek-extension/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ochna001.github.io/social-peek-extension/" />
+  <meta property="og:title" content="Social Peek — Private Message &amp; Story Preview Extension" />
+  <meta property="og:description" content="iOS long-press previews and Stealth Mode for Messenger chats, Facebook Stories, Instagram Stories &amp; DMs. Open source with a published privacy review." />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Social Peek — Preview Messenger, FB &amp; IG" />
+  <meta name="twitter:description" content="Long-press any chat or Story to preview with optional receipt blocking. Open-source Manifest V3 extension for Edge, Chrome &amp; Brave." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Social Peek",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "softwareVersion": "1.0.0",
+    "license": "https://github.com/ochna001/social-peek-extension/blob/main/LICENSE",
+    "url": "https://ochna001.github.io/social-peek-extension/",
+    "downloadUrl": "https://github.com/ochna001/social-peek-extension/releases/download/v1.0.0/social-peek-v1.0.0.zip",
+    "codeRepository": "https://github.com/ochna001/social-peek-extension",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Open-source Manifest V3 browser extension for iPhone-style long-press previews and Unseen Mode across Messenger, Facebook Stories, Instagram Stories, and Instagram DMs."
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b0e16;
+      --card: rgba(24, 27, 36, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --blue: #0084ff;
+      --purple: #a033ff;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 12% 10%, rgba(0,132,255,0.18), transparent 36%),
+                  radial-gradient(circle at 88% 20%, rgba(160,51,255,0.16), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 48px 20px 72px; }
+    header { text-align: center; margin-bottom: 48px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7; font-size: 13px; font-weight: 600; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 1.1rem; max-width: 680px; margin: 0 auto 28px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 650; text-decoration: none; font-size: 15px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; }
+    .btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); }
+    .metrics-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+      margin-top: 22px;
+    }
+    .metric-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      font-size: 12.5px; color: #d1d5db; font-weight: 600;
+    }
+    .metric-chip strong { color: #fff; }
+    .demo-wrap {
+      margin: 34px auto 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b0e16;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .demo-wrap video {
+      width: 100%;
+      display: block;
+      max-height: 540px;
+      background: #0b0e16;
+    }
+    .demo-cap {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 40px 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 0.93rem; color: var(--muted); }
+    section { margin-top: 44px; }
+    h3 { font-size: 1.45rem; margin-bottom: 14px; }
+    ol { padding-left: 22px; color: #d1d5db; display: flex; flex-direction: column; gap: 8px; }
+    code { background: rgba(255,255,255,0.09); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+    details {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 10px;
+    }
+    summary { font-weight: 600; cursor: pointer; }
+    details p { margin-top: 10px; color: var(--muted); font-size: 0.95rem; }
+    a { color: #93c5fd; }
+    .verification { margin: 18px auto 0; max-width: 680px; color: #d1d5db; font-size: .95rem; }
+    #verify code { display: block; overflow-wrap: anywhere; margin: 12px 0; padding: 12px; }
+    #verify p { margin: 10px 0; color: #d1d5db; }
+    footer {
+      margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 0.88rem;
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="pill">● Runs in your browser · No developer servers</div>
+      <h1><img src="./icon128.png" width="52" height="52" style="vertical-align:middle;margin-right:12px" alt="">Social Peek</h1>
+      <p class="lead">
+        <strong>Long-press to peek. Open when you’re ready.</strong><br>
+        Preview Messenger chats, Facebook Stories, Instagram Stories, Highlights and DMs with a click and hold on Edge, Chrome or Brave.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" data-gc-event="download-v1.0.0-zip" href="https://github.com/ochna001/social-peek-extension/releases/download/v1.0.0/social-peek-v1.0.0.zip">⬇ Download v1.0.0 (.zip)</a>
+        <a class="btn btn-secondary" data-gc-event="click-github-repo" href="https://github.com/ochna001/social-peek-extension">View Source on GitHub</a>
+      </div>
+      <p class="verification"><a href="#install">How to install</a> · <a href="#test">Two-account test</a><br>
+        <a href="#verify">Verify your download</a> · <a href="https://github.com/ochna001/social-peek-extension/tree/main/audit/v1.0.0">Read the audit</a> · <a href="./privacy.html">Privacy policy</a></p>
+      <div class="metrics-bar" aria-label="Live repository stats">
+        <span class="metric-chip">★ <strong id="ghStars">—</strong> Stars</span>
+        <span class="metric-chip">⬇ <strong id="ghDownloads">—</strong> Release Downloads</span>
+      </div>
+    </header>
+
+    <figure class="demo-wrap" id="demo">
+      <video controls preload="metadata" playsinline>
+        <source src="./demo.mp4" type="video/mp4" />
+      </video>
+      <figcaption class="demo-cap">Watch a long-press preview next to a regular Instagram Story view. Recorded on an earlier build. See the current privacy details below.</figcaption>
+    </figure>
+
+    <div class="grid">
+      <article class="card">
+        <h2>Messenger Chats</h2>
+        <p>Catch up on the group chat. A floating card shows recent messages, attachments and where your unread messages start.</p>
+      </article>
+      <article class="card">
+        <h2>Facebook Stories</h2>
+        <p>Flip through photos and video slides in the preview card. Want the full viewer with audio? Choose Watch Full Story Unseen.</p>
+      </article>
+      <article class="card">
+        <h2>Instagram Stories &amp; Highlights</h2>
+        <p>Hold a Story ring to peek at today’s updates, or pick a Highlight on a profile to revisit a saved moment.</p>
+      </article>
+      <article class="card">
+        <h2>Instagram DMs</h2>
+        <p>See who sent a photo, voice note or Reel. Press Esc to close the preview or choose Open Normally when you’re ready to reply.</p>
+      </article>
+    </div>
+
+    <section id="test" class="card" style="border-color:#24615d">
+      <h3>One Story, two Instagram accounts</h3>
+      <p>I posted a Story on one Instagram account. On the other, I tried both <strong>Long-Press Peek (Path A)</strong> and <strong>Watch Full Story Unseen (Path B)</strong>.</p>
+      <p style="color:#6ee7b7;margin:12px 0;font-size:1.05rem"><strong>I checked the Story owner’s viewer list. My second account didn’t appear after either test.</strong></p>
+      <p>I ran this test on earlier builds. The ring turned grey in the full viewer and came back in color after a refresh. Instagram can change how it records views, so results may vary.</p>
+    </section>
+
+    <section id="install">
+      <h3>Install the extension</h3>
+      <ol>
+        <li>Download <a style="color:#93c5fd" data-gc-event="download-v1.0.0-zip" href="https://github.com/ochna001/social-peek-extension/releases/download/v1.0.0/social-peek-v1.0.0.zip">social-peek-v1.0.0.zip</a>, <a href="#verify">verify its checksum</a> and unzip it into a folder.</li>
+        <li>Open <code>edge://extensions</code> or <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+        <li>Using an early build? Disable it first so only one version runs.</li>
+        <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+        <li>Refresh <code>messenger.com</code>, <code>facebook.com</code>, or <code>instagram.com</code>, then <strong>long-press (~350ms)</strong>, <strong>right-click</strong>, or <strong>Alt+Click</strong> any chat or Story!</li>
+      </ol>
+    </section>
+
+    <section id="faq">
+      <h3>Good to know</h3>
+      <details>
+        <summary>Why did my Instagram Story ring turn grey?</summary>
+        <p>Try refreshing the page with F5. In my <a href="#test">two-account test</a>, the color came back. The ring alone can’t tell you what the Story owner sees.</p>
+      </details>
+      <details>
+        <summary>Can the developer read my chats?</summary>
+        <p>Social Peek doesn’t send me your messages, login details or usage counts. It runs in your browser and can ask Meta and media hosts for content. Other scripts on the page can see previews. Your settings and counters stay on your device. <a href="./privacy.html">See how your data is handled</a>.</p>
+      </details>
+      <details>
+        <summary>How is Long-Press Peek different from Stealth Mode?</summary>
+        <p><strong>Long-Press Peek</strong> opens a floating card so you can stay where you are. <strong>Stealth Mode</strong> opens the full chat or story and tries to block read receipts. The floating banner lets you exit anytime. Blocking can’t be guaranteed.</p>
+      </details>
+      <details>
+        <summary>Does it work on End-to-End Encrypted (E2EE) Messenger chats?</summary>
+        <p>Social Peek can preview messages that Messenger has already decrypted and made available in the tab.</p>
+      </details>
+    </section>
+
+    <section id="verify" class="card">
+      <h3>Verify Social Peek v1.0.0</h3>
+      <p>Want to check your copy? You can verify the ZIP right on your computer without uploading it anywhere.</p>
+      <p>Compare the SHA-256 of <strong>social-peek-v1.0.0.zip</strong> with the value below. If they differ, stop before installing.</p>
+      <code>89cd72c682a39e7e36a6047f9977eae1d578dbeabb1cf27a868d01acabadf393</code>
+      <details><summary>How to check the ZIP on your computer</summary>
+        <p>Open your download folder in a terminal. Run the command for your system and compare all 64 characters, ignoring letter case.</p>
+        Windows PowerShell<code>Get-FileHash .\social-peek-v1.0.0.zip -Algorithm SHA256</code>
+        macOS<code>shasum -a 256 social-peek-v1.0.0.zip</code>
+        Linux<code>sha256sum social-peek-v1.0.0.zip</code>
+        <p>A match means you have the same ZIP we tested.</p>
+      </details>
+      <p><a href="https://raw.githubusercontent.com/ochna001/social-peek-extension/main/releases/social-peek-v1.0.0.zip.sha256">Checksum file</a> · <a href="https://github.com/ochna001/social-peek-extension/tree/main/audit/v1.0.0">Audit and test instructions</a> · <a href="https://github.com/ochna001/social-peek-extension/tree/v1.0.0">Reviewed source</a></p>
+      <p>The ZIP includes the <a href="./privacy.html">updated privacy policy</a>. You can also run our browser tests with sample data.</p>
+    </section>
+
+    <footer>
+      <p>This website uses GoatCounter for visits and selected clicks, and GitHub for repository statistics. The extension includes no GoatCounter script.</p>
+      <p>
+        MIT Licensed · <a href="https://github.com/ochna001/social-peek-extension">GitHub Repository</a> ·
+        <a href="./privacy.html">Privacy Policy</a> ·
+        <a href="https://github.com/ochna001/social-peek-extension/issues">Report an Issue</a>
+      </p>
+      <p style="margin-top:8px;opacity:0.7;">Unofficial open-source project; not affiliated with Meta Platforms, Inc.</p>
+    </footer>
+  </main>
+  <script>
+    // Fetch live public GitHub stars & release download counts (read-only)
+    (async () => {
+      try {
+        const [repoRes, relRes] = await Promise.all([
+          fetch('https://api.github.com/repos/ochna001/social-peek-extension'),
+          fetch('https://api.github.com/repos/ochna001/social-peek-extension/releases')
+        ]);
+        if (repoRes.ok) {
+          const repo = await repoRes.json();
+          const el = document.getElementById('ghStars');
+          if (el && typeof repo.stargazers_count === 'number') el.textContent = String(repo.stargazers_count);
+        }
+        if (relRes.ok) {
+          const rels = await relRes.json();
+          let total = 0;
+          if (Array.isArray(rels)) {
+            for (const r of rels) {
+              for (const a of (r.assets || [])) if (a.name.endsWith('.zip')) total += Number(a.download_count || 0);
+            }
+          }
+          const el = document.getElementById('ghDownloads');
+          if (el) el.textContent = String(total);
+        }
+      } catch {}
+    })();
+
+    // Track download & GitHub CTA clicks in GoatCounter (cookie-free)
+    document.querySelectorAll('[data-gc-event]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+          window.goatcounter.count({
+            path: link.getAttribute('data-gc-event'),
+            title: link.textContent.trim(),
+            event: true
+          });
+        }
+      });
+    });
+  </script>
+  <script data-goatcounter="https://ochna.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

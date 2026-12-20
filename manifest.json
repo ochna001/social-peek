@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Social Peek — Private Preview Tool",
+  "version": "1.0.0",
+  "description": "Preview Messenger, Facebook and Instagram chats and stories. Optional best-effort read receipt blocking. Unofficial.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Social Peek Settings",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.messenger.com/*",
+        "https://messenger.com/*",
+        "https://www.facebook.com/*",
+        "https://facebook.com/*",
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "js": [
+        "stealth-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.messenger.com/*",
+        "https://messenger.com/*",
+        "https://www.facebook.com/*",
+        "https://facebook.com/*",
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "js": [
+        "diagnostics.js",
+        "peek-ui.js"
+      ],
+      "css": [
+        "peek-ui.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
