@@ -5,7 +5,7 @@ Contributions, bug reports, and fixes for Meta web updates are very welcome!
 ## Development Setup
 1. Clone the repository:
    ```bash
-   git clone https://github.com/ochna001/social-peek-extension.git
+   git clone https://github.com/ochna001/social-peek.git
    ```
 2. Open `edge://extensions` or `chrome://extensions`, enable **Developer mode**, and click **Load unpacked** pointing to the cloned folder.
 3. After editing `stealth-hook.js`, `peek-ui.js`, `peek-ui.css`, or `popup.*`, click **Reload** on the extension card and refresh the target tab (`messenger.com`, `facebook.com`, or `instagram.com`).

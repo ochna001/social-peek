@@ -10,7 +10,7 @@ function socialPeekReport(health, watchdog = false) {
     health.warnings.some(w => w?.code === code));
   if (watchdog) warnings.push('NO_RECEIPT_OBSERVED');
   const version = chrome.runtime.getManifest().version;
-  const url = new URL('https://github.com/ochna001/social-peek-extension/issues/new');
+  const url = new URL('https://github.com/ochna001/social-peek/issues/new');
   url.searchParams.set('title', '[Meta Change] ' + site + ' · ' + (failed.join(', ') || 'Hook warning'));
   url.searchParams.set('body', [
     'Social Peek v' + version,

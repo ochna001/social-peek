@@ -30,6 +30,6 @@ The project website uses GoatCounter for page views and selected button clicks. 
 
 ## Verification and contact
 
-The [project privacy audit](https://github.com/ochna001/social-peek-extension/tree/main/audit/v1.0.0) includes a reproducible test and its limits.
+The [project privacy audit](https://github.com/ochna001/social-peek/tree/main/audit/v1.0.0) includes a reproducible test and its limits.
 
-For questions, [open a GitHub issue](https://github.com/ochna001/social-peek-extension/issues). Please leave out messages, cookies, tokens and personal screenshots.
+For questions, [open a GitHub issue](https://github.com/ochna001/social-peek/issues). Please leave out messages, cookies, tokens and personal screenshots.

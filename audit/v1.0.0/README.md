@@ -1,6 +1,6 @@
 # Social Peek 1.0.0 privacy audit
 
-20 December 2026 · Project self-review assisted by Codex · [Source](https://github.com/ochna001/social-peek-extension/tree/v1.0.0) · [Privacy policy](../../PRIVACY_POLICY.md)
+20 December 2026 · Project self-review assisted by Codex · [Source](https://github.com/ochna001/social-peek/tree/v1.0.0) · [Privacy policy](../../PRIVACY_POLICY.md)
 
 **The review found no automatic transfer of conversations, credentials or usage counters to the developer.** The extension still uses signed-in Meta requests and loads media from URLs supplied by the page. These requests can identify what you viewed. This project review provides no independent certification or guarantee of anonymity.
 
@@ -29,7 +29,7 @@ The exact earlier build numbers were not recorded here. The v1.0.0 tests below u
 
 ## Verify the release
 
-Use [social-peek-v1.0.0.zip](../../releases/social-peek-v1.0.0.zip) and the [checksum file](../../releases/social-peek-v1.0.0.zip.sha256). The automatically generated GitHub source archives have different hashes. Follow the [platform-specific commands](https://ochna001.github.io/social-peek-extension/#verify).
+Use [social-peek-v1.0.0.zip](../../releases/social-peek-v1.0.0.zip) and the [checksum file](../../releases/social-peek-v1.0.0.zip.sha256). The automatically generated GitHub source archives have different hashes. Follow the [platform-specific commands](https://ochna001.github.io/social-peek/#verify).
 
 ```text
 89cd72c682a39e7e36a6047f9977eae1d578dbeabb1cf27a868d01acabadf393
