@@ -1,0 +1,20 @@
+Testing 1.0.0
+PASS direct tray slides
+PASS tray tray slides
+PASS search tray search slides
+PASS cached tray
+PASS navigation tray search search
+Testing 1.0.1
+PASS direct tray slides
+PASS tray tray slides
+PASS search tray search slides
+PASS cached tray
+PASS navigation tray search search profile slides
+PASS exact tray search search profile slides
+PASS unknown tray search search profile
+PASS ambiguous tray search search profile
+PASS off_profile tray search search
+PASS server_error tray search search profile
+PASS closed tray search search profile
+PASS switch tray search search profile
+PASS left tray search search profile

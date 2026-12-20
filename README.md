@@ -8,9 +8,11 @@
 
 iPhone-style previews for Messenger, Facebook Stories, Instagram Stories, Highlights and DMs on Edge, Chrome and Brave.
 
-[**Download v1.0.0 (.zip)**](https://github.com/ochna001/social-peek/releases/download/v1.0.0/social-peek-v1.0.0.zip) · [Watch the demo](https://ochna001.github.io/social-peek/#demo) · [Install](#get-started) · [Privacy](./PRIVACY_POLICY.md)
+[**Download v1.0.1 (.zip)**](https://github.com/ochna001/social-peek/releases/download/v1.0.1/social-peek-v1.0.1.zip) · [Watch the demo](https://ochna001.github.io/social-peek/#demo) · [Install](#get-started) · [Privacy](./PRIVACY_POLICY.md)
 
 </div>
+
+**New in v1.0.1** — If Instagram leaves out the Story owner’s ID when you visit a profile, Social Peek can check that profile in the background. You can stay on the page.
 
 ## Take a peek
 
@@ -25,7 +27,7 @@ Ready to reply? Choose **Open Normally** to go straight to the conversation.
 
 ## Get started
 
-1. [Download Social Peek v1.0.0](https://github.com/ochna001/social-peek/releases/download/v1.0.0/social-peek-v1.0.0.zip) and unzip it into a folder you’ll keep.
+1. [Download Social Peek v1.0.1](https://github.com/ochna001/social-peek/releases/download/v1.0.1/social-peek-v1.0.1.zip) and unzip it into a folder you’ll keep.
 2. Open `edge://extensions`, `chrome://extensions` or `brave://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder containing `manifest.json`.
 4. Refresh your Messenger, Facebook or Instagram tabs. Right-click a chat or Story to try your first peek.
@@ -59,7 +61,7 @@ Social Peek has no developer server or built-in tracking service. It doesn’t s
 
 Your settings and counters stay in your browser. Instagram preview caches clear on a 30-minute cycle. If you switch accounts, refresh the tab. The website uses GoatCounter for visits and selected clicks.
 
-[Privacy policy](./PRIVACY_POLICY.md) · [Audit and repeatable tests](./audit/v1.0.0/) · [Verify the ZIP](https://ochna001.github.io/social-peek/#verify) · [SHA-256 file](./releases/social-peek-v1.0.0.zip.sha256)
+[Privacy policy](./PRIVACY_POLICY.md) · [Audit and repeatable tests](./audit/v1.0.1/) · [Verify the ZIP](https://ochna001.github.io/social-peek/#verify) · [SHA-256 file](./releases/social-peek-v1.0.1.zip.sha256)
 
 [Report a bug](https://github.com/ochna001/social-peek/issues) · [Contribute](./CONTRIBUTING.md) · [MIT License](./LICENSE)
 

@@ -1,6 +1,6 @@
 # Social Peek privacy policy
 
-Updated 20 December 2026 for version 1.0.0
+Updated 20 December 2026 for version 1.0.1
 
 Social Peek runs in your browser. The extension has no developer backend or remote analytics. It does not automatically send the developer your messages, stories, account credentials or usage statistics. **It can contact Meta and media hosts when you preview content.**
 
@@ -12,7 +12,7 @@ Scripts start when a supported page loads. They inspect network activity to cach
 
 ## What leaves your browser
 
-- **Meta** receives authenticated requests that can include cookies, request tokens, usernames and story identifiers. A single Instagram DM preview can request up to 30 inbox conversations with up to 20 messages each. Facebook and Instagram previews can also request story data.
+- **Meta** receives authenticated requests that can include cookies, request tokens, usernames and story identifiers. A single Instagram DM preview can request up to 30 inbox conversations with up to 20 messages each. Facebook and Instagram previews can also request story data. If the usual lookups cannot identify the Story owner on an Instagram profile, Social Peek can request the same profile page once to find the missing ID without reloading your tab.
 - **Media hosts** receive requests for avatars, photos, videos or attachments. This can expose your IP address and the requested media URL, even when message text is cached.
 - **GitHub** receives the installed version, platform name and predefined diagnostic codes in the URL when you open a report, before you submit it. The extension excludes free-form warnings. Submitted issues are public. Review the draft and remove sensitive details.
 
@@ -30,6 +30,6 @@ The project website uses GoatCounter for page views and selected button clicks. 
 
 ## Verification and contact
 
-The [project privacy audit](https://github.com/ochna001/social-peek/tree/main/audit/v1.0.0) includes a reproducible test and its limits.
+The [project privacy audit](https://github.com/ochna001/social-peek/tree/main/audit/v1.0.1) includes a reproducible test and its limits.
 
 For questions, [open a GitHub issue](https://github.com/ochna001/social-peek/issues). Please leave out messages, cookies, tokens and personal screenshots.

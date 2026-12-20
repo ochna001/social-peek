@@ -2170,7 +2170,60 @@
     };
   }
 
+  // Last resort for a profile reached through Instagram's in-page navigation.
+  // Read only JSON from the exact profile document. Never render that HTML.
+  function profileDocumentId(html, key) {
+    const matches = new Set();
+    const profiles = new Set();
+    const id = value => {
+      if (typeof value === 'number' && !Number.isSafeInteger(value)) return '';
+      return /^\d{4,}$/.test(String(value)) ? String(value) : '';
+    };
+    const scripts = /<script\b[^>]*\btype\s*=\s*["']application\/json["'][^>]*>([\s\S]*?)<\/script\s*>/gi;
+    for (const [, text] of html.matchAll(scripts)) {
+      if (!text.includes('"profile_id"') && !text.toLowerCase().includes('"' + key + '"')) continue;
+      try {
+        JSON.parse(text, (_, obj) => {
+          if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return obj;
+          const name = typeof obj.username === 'string' ? obj.username.toLowerCase() : '';
+          if (name === key) {
+            const uid = id(obj.pk) || id(obj.pk_id) || id(obj.id);
+            if (uid) matches.add(uid);
+          }
+          if (id(obj.profile_id) && (!name || name === key)) profiles.add(id(obj.profile_id));
+          return obj;
+        });
+      } catch { /* Ignore non-JSON blocks. */ }
+    }
+    if (matches.size) return matches.size === 1 ? matches.values().next().value : '';
+    return profiles.size === 1 ? profiles.values().next().value : '';
+  }
+
+  async function recoverProfileId(key, epoch, overlay) {
+    const stillOpen = () => overlay?.isConnected && epoch === refreshScope() &&
+      location.pathname.toLowerCase().replace(/\/$/, '') === '/' + key;
+    if (!isInstagram() || !/^[a-z0-9._]{1,30}$/.test(key) || !stillOpen()) return '';
+    const path = location.origin + '/' + key + '/';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2400);
+    try {
+      const res = await origFetch(path, {
+        mode: 'same-origin', credentials: 'same-origin', redirect: 'error',
+        cache: 'no-store', signal: controller.signal, headers: { Accept: 'text/html' }
+      });
+      if (!res.ok || res.url !== path || !/^text\/html\b/i.test(res.headers.get('content-type'))) return '';
+      const html = await res.text();
+      return stillOpen() ? profileDocumentId(html, key) : '';
+    } catch {
+      return '';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function peekIgStory(username, userIdHint) {
+    const epoch = accountEpoch;
+    const overlay = document.getElementById('mp-overlay');
     const cleanUser = String(username || '').trim().replace(/^@/, '');
     const key = cleanUser.toLowerCase();
     const STORY_TTL_MS = 2 * 60 * 1000;
@@ -2204,7 +2257,16 @@
       userId = await resolveIgUserIdBySearch(cleanUser);
     }
 
-    // 2. Fetch fresh slides via Polaris read-only GraphQL if not cached or older than TTL (NEVER sends Seen!)
+    if (!userId && key && !cached?.items?.length) {
+      // The tray may have finished loading while search was in flight.
+      cached = igCache.storiesByUser.get(key) || cached;
+      userId = igCache.usersByName.get(key)?.userId || cached?.userId || '';
+      if (!userId && !cached?.items?.length) {
+        userId = await recoverProfileId(key, epoch, overlay);
+      }
+    }
+
+    // Fetch slides using the existing query and cache rules.
     const hasFreshCache = Boolean(
       cached &&
       cached.items &&

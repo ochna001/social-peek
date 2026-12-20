@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Social Peek — Private Preview Tool",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Preview Messenger, Facebook and Instagram chats and stories. Optional best-effort read receipt blocking. Unofficial.",
   "permissions": [
     "storage"

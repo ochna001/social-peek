@@ -13,7 +13,7 @@ labels: bug
 
 ## Browser & Extension Version
 - Browser (Edge / Chrome / Brave):
-- Extension version: `1.0.0`
+- Extension version: `1.0.1`
 
 ## What happened?
 Describe what occurred (e.g., preview empty, wrong name, seen receipt not blocked).
